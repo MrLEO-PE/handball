@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handball Class App (demo)</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Same look as the Volleyball Class App: dark court, coral accent, Barlow. */
+:root{--bg:#0f141b;--card:#161c25;--line:#243041;--coral:#ff6b5b;--txt:#e8edf4;--mut:#9aa6b6;--g:#3fb37f;--a:#e0a530;--r:#e05a4f}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 Barlow,system-ui,sans-serif;padding-bottom:40px}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;margin:.2em 0 .3em;letter-spacing:.2px}h2{font-size:26px}h3{font-size:20px}
+#app{max-width:760px;margin:0 auto;padding:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.tag{font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--coral)}
+.mut{color:var(--mut)}.small{font-size:13px}.err{color:#ff8a7e}
+button{font:600 16px 'Barlow Condensed',sans-serif;letter-spacing:.4px;border:1px solid #2c3746;background:#1f2835;color:var(--txt);padding:10px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+button.big{width:100%;background:var(--coral);border-color:var(--coral);color:#111;font-size:20px;margin-top:10px}
+button.link{background:none;border:none;color:var(--mut);text-decoration:underline;min-height:0;padding:6px}
+button.danger{border-color:#5a2a2a;color:#ff9a90}
+input,select,textarea{font:16px Barlow,sans-serif;background:#0f141b;color:var(--txt);border:1px solid #2c3746;border-radius:10px;padding:10px;min-height:44px;width:100%}
+label{display:block;margin:10px 0;color:var(--mut)}label input{margin-top:6px;font-size:22px;letter-spacing:4px}.ef label input,.ef textarea{margin-top:6px;font-size:16px;letter-spacing:0}
+.login{max-width:420px;margin:30px auto}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.names button{min-height:52px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:6px 2px}.bar select{width:auto;min-height:40px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button.on,.seg button.on{background:var(--coral);border-color:var(--coral);color:#111}
+.obj{font-size:20px;font-weight:500;margin:.2em 0}
+.cue{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--coral);background:rgba(255,107,91,.08)}.cue b{color:var(--coral)}
+.player canvas{width:100%;aspect-ratio:400/240;display:block;border-radius:8px;background:#1f4f99}
+.steps{display:flex;gap:6px;margin-top:6px}.steps button{flex:1;min-height:38px;font-size:14px;padding:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.seg button{padding:10px 4px;font-size:15px}
+.target b{color:var(--coral)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three button{min-height:56px;font-size:20px}
+.three .g{border-color:var(--g);color:#7fe0b0}.three .a{border-color:var(--a);color:#f2cc7a}.three .r{border-color:var(--r);color:#ff9a90}
+.hint{margin-top:10px;padding:10px;border-radius:10px;background:#2a2312;border:1px solid #5a4a1a;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.hint.ok{background:#12281f;border-color:#235a40}
+.rules{margin:8px 0 12px;padding-left:20px}.rules li{margin:4px 0;font-weight:500}
+.desc{display:grid;gap:8px}.desc button{text-align:left;font:15px/1.4 Barlow,sans-serif;padding:10px 12px}.desc button b{display:block;font:700 15px 'Barlow Condensed',sans-serif;color:var(--mut);margin-bottom:2px}
+.desc button.on{border-color:var(--coral);background:rgba(255,107,91,.12)}.desc button.on b{color:var(--coral)}
+.score{display:flex;gap:10px;margin:8px 0}.score div{flex:1;background:#0f141b;border-radius:10px;padding:10px;text-align:center}.score b{display:block;font:700 30px 'Barlow Condensed',sans-serif;color:var(--coral)}.score span{color:var(--mut);font-size:13px}
+.skh{margin-top:14px}.okc{color:#7fe0b0;font-weight:600}
+.hist{list-style:none;padding:0;margin:0}.hist li{display:grid;grid-template-columns:48px 1fr;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.hist li span:nth-child(3),.hist li span:nth-child(4){grid-column:2}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.row select,.row input{flex:1;min-width:160px;width:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:middle}.tbl th{color:var(--mut);font-weight:500}
+tr.idle td{opacity:.5}.flag{color:#ffb4a8;font-size:12px}
+.lvl{padding:2px 8px;border-radius:20px;font-size:13px;background:#232d3b}.lvl.l3{background:#12281f;color:#7fe0b0}.lvl.l1{background:#2a1a1a;color:#ff9a90}
+.scroll{overflow-x:auto}.grid td{text-align:center}.grid td:first-child{text-align:left;white-space:nowrap}
+.cell{min-width:44px;font-size:18px;padding:6px}.cell.l1{background:#3a1c1c}.cell.l2{background:#3a3016}.cell.l3{background:#163a29}.cell.l4{background:#16304a}.self{display:block;font-size:11px;color:var(--mut)}
+.chip{display:inline-block;min-width:26px;padding:2px 8px;border-radius:20px;text-align:center;font-weight:600;background:#232d3b}.chip.l1{background:#3a1c1c;color:#ff9a90}.chip.l2{background:#3a3016;color:#f2cc7a}.chip.l3{background:#163a29;color:#7fe0b0}.chip.l4{background:#16304a;color:#9cc8ff}.chip.none{color:var(--mut)}
+.tbl.cmp td,.tbl.cmp th{text-align:center}.tbl.cmp td:first-child,.tbl.cmp th:first-child{text-align:left}
+.seg2{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.seg2 button.on,#rel.on{background:var(--coral);border-color:var(--coral);color:#111}
+.roads{display:grid;gap:8px}.roads button{text-align:left;padding:12px}.roads button span{display:block;font:14px Barlow,sans-serif;color:var(--mut)}.roads button.on{border-color:var(--coral);background:rgba(255,107,91,.12)}.roads button.sug{border-style:dashed;border-color:#f2cc7a}
+.refbox{background:#0f141b;border:1px dashed #3a4a5e;border-radius:10px;padding:10px 12px;margin:10px 0}.refbox ul{margin:6px 0 0;padding-left:18px}.refbox p{margin:4px 0}
+details.wu{border-top:1px solid var(--line);padding:8px 0}details.wu summary{cursor:pointer;list-style:none;min-height:30px}details.wu summary::-webkit-details-marker{display:none}details.wu summary b::before{content:'▸ ';color:var(--coral)}details.wu[open] summary b::before{content:'▾ '}details.wu .player{margin-top:8px}
+button.mini{font-size:12px;padding:0 4px;min-height:0}
+#demo{background:#2a2312;color:#f2cc7a;text-align:center;font-size:13px;padding:6px}
+.foot{text-align:center;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:#12281f;border:1px solid #235a40;color:#bff0d6;padding:10px 16px;border-radius:10px;transition:transform .25s;z-index:20}.toast.show{transform:translateX(-50%)}.toast.bad{background:#2a1a1a;border-color:#5a2a2a;color:#ffb4a8}
+.deck .sl{max-width:1180px;margin:0 auto;padding:30px 10px 90px;font-size:22px}.deck .eb{color:var(--coral);font:700 15px Barlow,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.deck h1{font-size:64px;margin:8px 0}.deck h2{font-size:44px;margin:6px 0 20px}.deck .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.deck .bx{background:var(--card,#161c25);border-radius:12px;padding:16px;border-top:5px solid #1f4f99}.deck .bx.h{border-top-color:var(--coral)}
+.deck li{margin:6px 0}.deck .nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;background:var(--bg)}.deck .notes{background:#0f141b;border:1px dashed #2c3746;border-radius:10px;padding:12px;font-size:17px;white-space:pre-line;margin-top:20px}.deck svg{max-width:100%;height:auto;border-radius:10px}.deck .player{max-width:560px;margin:16px auto 0}
+.refc{background:#fff;color:#111;font:16px/1.4 Arial,sans-serif;max-width:800px;margin:0 auto}.refc .half{box-sizing:border-box;height:140mm;padding:10mm 14mm;border-bottom:1px dashed #999;overflow:hidden}.refc h2{font-size:26px;margin:0 0 4px;color:#111}.refc h3{font-size:18px;margin:8px 0 2px;color:#b8402f}.refc ul{margin:0;padding-left:18px}.refc li{margin:1px 0}.refc .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media print{@page{size:A4;margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important}body>*{display:none!important}#proj.open{display:block!important;position:static;padding:0;background:#fff}#proj .noprint{display:none}.refc .half:last-child{border-bottom:0}}
+.proj{display:none}.proj.open{display:block;position:fixed;inset:0;background:var(--bg);z-index:30;overflow:auto;padding:24px}
+.proj .pj{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;align-items:start}.proj h1{font-size:56px}.proj .obj{font-size:30px}.proj .cue,.proj .rules{font-size:22px}.proj .close{position:absolute;top:14px;right:18px}
+@media(max-width:800px){.proj .pj{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="demo">Demo mode: data stays on this device. Demo class codes: HB9C and HB9H. Teacher PIN: 1234.</div>
+<main id="app"></main>
+<div class="foot"><button class="link" id="teacher">Teacher access</button></div>
+<div id="proj" class="proj" role="dialog" aria-modal="true"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+{
+/* ---------- Stick figure engine (from the Volleyball app): joint angles, 0 = down, +90 = forward, 180 = up ---------- */
+const W=400,H=240,G=206,RAD=Math.PI/180;
+const LEN={T:40,UA:24,LA:22,TH:30,SH:30,HR:9};
+const C={near:'#ffffff',farLimb:'#9dbdf0',bgNear:'#b4cbef',bgFar:'#7d9fd6',ground:'#173f7d'};
+/* a1 = near (throwing, right) arm, l2 = far (left) leg */
+const POSE={
+ stand:{tr:0,a1:[8,4],a2:[-8,-4],l1:[3,0],l2:[-3,0]},
+ recv:{tr:10,a1:[50,125],a2:[46,120],l1:[20,-10],l2:[-6,-16]},
+ catch:{tr:4,a1:[78,100],a2:[74,96],l1:[16,-4],l2:[-4,-10]},
+ hold:{tr:4,a1:[40,100],a2:[36,96],l1:[4,0],l2:[-4,-4]},
+ hrA:{tr:10,a1:[40,100],a2:[36,96],l1:[26,4],l2:[-22,-36]},
+ hrB:{tr:10,a1:[40,100],a2:[36,96],l1:[-22,-36],l2:[26,4]},
+ runA:{tr:12,a1:[-24,-8],a2:[24,50],l1:[26,4],l2:[-22,-36]},
+ runB:{tr:12,a1:[24,50],a2:[-24,-8],l1:[-22,-36],l2:[26,4]},
+ passBack:{tr:-8,a1:[-90,178],a2:[80,90],l1:[-16,-24],l2:[24,2]},
+ passRel:{tr:12,a1:[-265,125],a2:[40,40],l1:[-10,-30],l2:[26,-6]},
+ passFol:{tr:20,a1:[-260,80],a2:[20,10],l1:[-4,-36],l2:[28,-8]},
+ bpBack:{tr:4,a1:[-45,-110],a2:[60,80],l1:[-14,-22],l2:[24,0]},
+ bpRel:{tr:26,a1:[55,70],a2:[30,30],l1:[-8,-32],l2:[30,-10]},
+ drA:{tr:14,a1:[30,80],a2:[-20,10],l1:[26,4],l2:[-22,-36]},
+ drB:{tr:14,a1:[28,40],a2:[20,40],l1:[-22,-36],l2:[26,4]},
+ drAL:{tr:14,a1:[-20,10],a2:[30,80],l1:[26,4],l2:[-22,-36]},
+ drBL:{tr:14,a1:[20,40],a2:[28,40],l1:[-22,-36],l2:[26,4]},
+ dr2A:{tr:14,a1:[30,80],a2:[28,40],l1:[26,4],l2:[-22,-36]},
+ dr2B:{tr:14,a1:[28,40],a2:[30,80],l1:[-22,-36],l2:[26,4]},
+ jsPlant:{tr:16,a1:[-60,210],a2:[40,90],l1:[-30,-60],l2:[22,2]},
+ jsUp:{tr:0,a1:[-120,165],a2:[100,110],l1:[95,0],l2:[-4,-6]},
+ jsRel:{tr:10,a1:[-205,145],a2:[80,70],l1:[70,-10],l2:[-6,-14]},
+ jsSnap:{tr:22,a1:[-250,80],a2:[30,20],l1:[50,-20],l2:[0,-20]},
+ jsLand:{tr:22,a1:[-290,50],a2:[34,56],l1:[46,-16],l2:[34,-22]},
+ def:{tr:8,a1:[150,175],a2:[146,172],l1:[22,-8],l2:[-14,-24]},
+ defOut:{tr:14,a1:[140,170],a2:[136,166],l1:[36,-6],l2:[-20,-34]},
+ gk:{tr:6,a1:[110,160],a2:[104,156],l1:[22,-6],l2:[-22,6]},
+ gkHi:{tr:2,a1:[150,175],a2:[146,172],l1:[22,-6],l2:[-22,6]},
+ fGK:{tr:0,a1:[110,160],a2:[110,160],l1:[22,6],l2:[22,6]},
+ fGKr:{tr:-8,a1:[80,120],a2:[150,175],l1:[30,10],l2:[12,2]}
+};
+const lerp=(a,b,u)=>a+(b-a)*u;
+const ease=(u,e)=>e==='lin'?u:e==='in'?u*u:e==='out'?1-(1-u)*(1-u):u*u*(3-2*u);
+const vec=(a,l,d)=>[Math.sin(a*RAD)*l*d,Math.cos(a*RAD)*l];
+function prepFig(f){let x=f.x||200;f.k=f.keys.map(k=>{const o=Object.assign({},POSE[k.p]||{},k);if(o.x==null)o.x=x;x=o.x;o.air=o.air||0;return o;});return f;}
+function sampleKeys(ks,t,mix){
+  if(t<=ks[0].t)return ks[0];
+  for(let i=0;i<ks.length-1;i++){const a=ks[i],b=ks[i+1];if(t<b.t)return mix(a,b,ease((t-a.t)/(b.t-a.t),b.e));}
+  return ks[ks.length-1];}
+function mixPose(a,b,u){const o={};for(const k of ['tr','x','air'])o[k]=lerp(a[k]||0,b[k]||0,u);o.dd=lerp(a.dd??1,b.dd??1,u); /* dd: facing, -1 = half turn */
+  for(const k of ['a1','a2','l1','l2'])o[k]=[lerp(a[k][0],b[k][0],u),lerp(a[k][1],b[k][1],u)];return o;}
+function solve(p,f){
+  const d=(f.dir||1)*(p.dd??1),front=f.front,s=f.sc||1,d1=d,d2=front?-d:d;
+  const up=[Math.sin(p.tr*RAD)*d,-Math.cos(p.tr*RAD)];
+  const hO=front?7*s:0,sO=front?10*s:0;
+  const sh=[up[0]*LEN.T*s,up[1]*LEN.T*s],head=[sh[0]+up[0]*(LEN.HR+4)*s,sh[1]+up[1]*(LEN.HR+4)*s];
+  const limb=(b,ang,l1,l2,dd)=>{const m=vec(ang[0],l1*s,dd),j=[b[0]+m[0],b[1]+m[1]],n=vec(ang[1],l2*s,dd);return [b,j,[j[0]+n[0],j[1]+n[1]]];};
+  const legs=[limb([hO*d1,0],p.l1,LEN.TH,LEN.SH,d1),limb([hO*d2,0],p.l2,LEN.TH,LEN.SH,d2)];
+  const arms=[limb([sh[0]+sO*d1,sh[1]],p.a1,LEN.UA,LEN.LA,d1),limb([sh[0]+sO*d2,sh[1]],p.a2,LEN.UA,LEN.LA,d2)];
+  let low=head[1]+LEN.HR*s;for(const L of [...legs,...arms])for(const q of L)low=Math.max(low,q[1]);
+  const oy=G-(f.fl||0)-p.air-4*s-low,ox=p.x,mv=q=>[q[0]+ox,q[1]+oy];
+  return {legs:legs.map(L=>L.map(mv)),arms:arms.map(L=>L.map(mv)),hip:mv([0,0]),sh:mv(sh),head:mv(head),up,dir:d,front,s};}
+const figAt=(f,t)=>solve(sampleKeys(f.k,t,mixPose),f);
+function drawFig(ctx,F,f){
+  const bg=f.bg,s=F.s,w=(bg?6:7)*s,nearC=bg?C.bgNear:C.near,farC=F.front?nearC:(bg?C.bgFar:C.farLimb);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  const seg=(L,c,lw)=>{ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(L[0][0],L[0][1]);ctx.lineTo(L[1][0],L[1][1]);ctx.lineTo(L[2][0],L[2][1]);ctx.stroke();};
+  seg(F.legs[1],farC,w*.9);seg(F.arms[1],farC,w*.9);
+  ctx.strokeStyle=nearC;ctx.lineWidth=w*1.15;ctx.beginPath();ctx.moveTo(F.hip[0],F.hip[1]);ctx.lineTo(F.sh[0],F.sh[1]);ctx.stroke();
+  ctx.fillStyle=nearC;ctx.beginPath();ctx.arc(F.head[0],F.head[1],LEN.HR*s,0,7);ctx.fill();
+  if(!F.front){const u=F.up,fv=[-u[1]*F.dir,u[0]*F.dir],r=LEN.HR*s,bx=F.head[0]+u[0]*r*.55,by=F.head[1]+u[1]*r*.55;
+    ctx.lineWidth=3.2*s;ctx.beginPath();ctx.moveTo(bx+fv[0]*r*.2,by+fv[1]*r*.2);ctx.lineTo(bx+fv[0]*r*1.45,by+fv[1]*r*1.45);ctx.stroke();}
+  seg(F.legs[0],nearC,w);seg(F.arms[0],nearC,w);}
+function attach(sc,k,t){
+  const F=figAt(sc.figs[k.f],k.atT!=null?k.atT:t),d=F.dir,A=F.arms[0],B=F.arms[1];let p;
+  if(k.at==='hand')p=[A[2][0]+5*d,A[2][1]-5];
+  else if(k.at==='hand2')p=[B[2][0]+5*d,B[2][1]-5];
+  else p=[(A[2][0]+B[2][0])/2+2*d,(A[2][1]+B[2][1])/2-9];
+  return [p[0]+(k.dx||0)*d,p[1]+(k.dy||0)];}
+function ballAt(sc,t,ks){
+  ks=ks||sc.ball;if(!ks)return null;const pos=k=>k.f!=null?attach(sc,k,t):[k.x,k.y];
+  if(t<=ks[0].t)return ks[0].hide?null:pos(ks[0]);
+  for(let i=0;i<ks.length-1;i++){const a=ks[i],b=ks[i+1];
+    if(t<b.t){if(a.hide)return null;if(b.hide)return pos(a);const u=ease((t-a.t)/(b.t-a.t),b.e||'lin'),p=pos(a),q=pos(b);
+      return [lerp(p[0],q[0],u),lerp(p[1],q[1],u)-(b.h||0)*4*u*(1-u)];}}
+  const z=ks[ks.length-1];return z.hide?null:pos(z);}
+function drawBall(ctx,p,a){
+  ctx.globalAlpha=a;ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(p[0],p[1],7,0,7);ctx.fill();
+  ctx.strokeStyle='#d98e04';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(p[0]-9,p[1]-2,9,-.6,.7);ctx.stroke();ctx.beginPath();ctx.arc(p[0]+3,p[1]+9,9,-2.4,-1.1);ctx.stroke();
+  ctx.globalAlpha=1;}
+function drawProp(ctx,p){
+  ctx.save();
+  switch(p.type){
+  case 'goal':{const x=p.x,top=G-118;ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;
+    for(let i=1;i<5;i++){const xx=x+i*6;ctx.beginPath();ctx.moveTo(xx,top+i*2.5);ctx.lineTo(xx,G);ctx.stroke();}
+    for(let y=top+14;y<G;y+=14){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+28,y+4);ctx.stroke();}
+    ctx.strokeStyle='#c9d6ea';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+28,top+10);ctx.lineTo(x+28,G);ctx.stroke();
+    ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x,top);ctx.lineTo(x+28,top+10);ctx.stroke();
+    ctx.strokeStyle='#e05a4f';ctx.setLineDash([10,10]);ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x,top);ctx.stroke();ctx.setLineDash([]);break;}
+  case 'wall':ctx.fillStyle='#16396f';ctx.fillRect(p.x,0,W-p.x,G);ctx.fillStyle='#2b5fb0';ctx.fillRect(p.x,0,4,G);
+    (p.marks||[]).forEach(y=>{ctx.fillStyle='#ff6b5b';ctx.fillRect(p.x-1,y-7,7,14);ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(p.x-1,y-7,7,14);});break;
+  case 'cone':ctx.fillStyle='#ff8a3d';ctx.beginPath();ctx.moveTo(p.x-7,G);ctx.lineTo(p.x+7,G);ctx.lineTo(p.x,G-18);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(p.x-4,G-10,8,3);break;
+  case 'zone':ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(p.x-p.w/2,G,p.w,8);ctx.strokeStyle='#ff6b5b';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(p.x-p.w/2,G+3);ctx.lineTo(p.x+p.w/2,G+3);ctx.stroke();ctx.setLineDash([]);
+    if(p.label){ctx.fillStyle='#ff6b5b';ctx.font='700 13px Barlow Condensed, Arial Narrow, sans-serif';ctx.textAlign='center';ctx.fillText(p.label,p.x,G+22);}break;
+  case 'mark':ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='700 13px Barlow Condensed, Arial Narrow, sans-serif';ctx.textAlign='center';ctx.fillText(p.text,p.x,G+22);break;
+  case 'dist':{const y=G+20;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x1,y);ctx.lineTo(p.x2,y);ctx.moveTo(p.x1,y-4);ctx.lineTo(p.x1,y+4);ctx.moveTo(p.x2,y-4);ctx.lineTo(p.x2,y+4);ctx.stroke();
+    ctx.fillStyle=C.ground;const tw=p.text.length*7+10;ctx.fillRect((p.x1+p.x2)/2-tw/2,y-8,tw,16);ctx.fillStyle='#fff';ctx.font='600 13px Barlow Condensed, Arial Narrow, sans-serif';ctx.textAlign='center';ctx.fillText(p.text,(p.x1+p.x2)/2,y+4);break;}
+  }
+  ctx.restore();}
+function drawFx(ctx,fx,t,figPos){
+  for(const e of fx||[]){
+    if(t<e.t0||t>e.t1)continue;const u=(t-e.t0)/(e.t1-e.t0);
+    ctx.save();ctx.font='700 15px Barlow Condensed, Arial Narrow, sans-serif';ctx.textAlign='center';
+    if(e.type==='pop'){const tw=ctx.measureText(e.text).width,x=Math.max(tw/2+4,Math.min(W-tw/2-4,e.x));
+      ctx.globalAlpha=Math.min(1,u*5,(1-u)*4);ctx.fillStyle='rgba(15,20,27,.55)';ctx.fillRect(x-tw/2-4,e.y-u*12-14,tw+8,19);ctx.fillStyle=e.col||'#ffd23f';ctx.fillText(e.text,x,e.y-u*12);}
+    else if(e.type==='arrow'){ctx.globalAlpha=Math.min(1,u*5,(1-u)*5);ctx.strokeStyle='#ffd23f';ctx.fillStyle='#ffd23f';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(e.x1,e.y1);ctx.lineTo(e.x2,e.y2);ctx.stroke();const a=Math.atan2(e.y2-e.y1,e.x2-e.x1);
+      ctx.beginPath();ctx.moveTo(e.x2,e.y2);ctx.lineTo(e.x2-9*Math.cos(a-.5),e.y2-9*Math.sin(a-.5));ctx.lineTo(e.x2-9*Math.cos(a+.5),e.y2-9*Math.sin(a+.5));ctx.fill();}
+    else if(e.type==='link'&&figPos){const A=figPos(e.a,t),B=figPos(e.b,t);ctx.globalAlpha=Math.min(1,u*6,(1-u)*6);ctx.strokeStyle=e.col;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();}
+    ctx.restore();}}
+function render(ctx,sc,t){
+  if(sc.draw){sc.draw(ctx,t);return;}
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#1f4f99';ctx.fillRect(0,0,W,H);ctx.fillStyle=C.ground;ctx.fillRect(0,G,W,H-G);
+  const fw=sc.fade||0,fade=fw?Math.max(0,Math.min(1,t/fw,(1-t)/fw)):1;
+  ctx.globalAlpha=fade;sc.figs.filter(f=>f.bg).forEach(f=>drawFig(ctx,figAt(f,t),f));ctx.globalAlpha=1;
+  (sc.props||[]).forEach(p=>drawProp(ctx,p));
+  ctx.globalAlpha=fade;sc.figs.filter(f=>!f.bg).forEach(f=>drawFig(ctx,figAt(f,t),f));
+  for(const ks of sc.balls||(sc.ball?[sc.ball]:[])){for(const [dt,a] of [[.03,.12],[.015,.25]]){const q=ballAt(sc,Math.max(0,t-dt),ks),p=ballAt(sc,t,ks);if(q&&p&&Math.hypot(q[0]-p[0],q[1]-p[1])>4)drawBall(ctx,q,a*fade);}
+    const p=ballAt(sc,t,ks);if(p)drawBall(ctx,p,fade);}
+  ctx.globalAlpha=1;drawFx(ctx,sc.fx,t);}
+
+/* ---------- Close-up helpers (hands drawn large) ---------- */
+const CU={SK:'#E9B48C',DK:'#B97F57',CO:'#ff6b5b',FAR:'#9dbdf0',BODY:'#b4cbef',NAIL:'#F6D8C2'};
+const cuMix=(a,b,v)=>{const o={};for(const k in a){if(k==='t'||k==='e')continue;const x=a[k],y=b[k];o[k]=Array.isArray(x)?x.map((q,i)=>lerp(q,y[i],v)):lerp(x,y,v);}return o;};
+const cuAt=(keys,t)=>sampleKeys(keys,t,cuMix);
+const cuEnd=(S,a,L)=>[S[0]+Math.sin(a*RAD)*L,S[1]+Math.cos(a*RAD)*L];
+const nrm=a=>[-Math.cos(a*RAD),Math.sin(a*RAD)]; /* palm side of a hand pointing at angle a */
+function cuSeg(ctx,a,b,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+function cuFrame(ctx,l,r,sp){sp=sp||149;ctx.clearRect(0,0,W,H);ctx.fillStyle='#1f4f99';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(sp,0,2,206);
+  ctx.font='600 11px Barlow Condensed, Arial Narrow, sans-serif';ctx.fillStyle='rgba(255,255,255,.6)';ctx.textAlign='left';ctx.fillText(l,8,14);ctx.textAlign='right';ctx.fillText(r,392,14);}
+function cuCaption(ctx,ph,t,wrap){let i=0;ph.forEach((p,j)=>{if(t>=p[0])i=j;});if(t>=wrap)i=0;
+  ctx.fillStyle='#173f7d';ctx.fillRect(0,206,W,34);
+  ph.forEach((p,j)=>{ctx.fillStyle=j===i?CU.CO:'rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(14+j*12,223,4,0,7);ctx.fill();});
+  const x0=14+ph.length*12+6;ctx.textAlign='left';ctx.fillStyle='#ffd23f';ctx.font='700 15px Barlow Condensed, Arial Narrow, sans-serif';ctx.fillText(ph[i][1],x0,228);
+  const tx=x0+ctx.measureText(ph[i][1]).width+10;ctx.fillStyle='#fff';ctx.font='500 13px Barlow, Arial, sans-serif';ctx.fillText(ph[i][2],tx,228);}
+function cuBall(ctx,x,y,r,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+  ctx.strokeStyle='#d98e04';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(-r*1.25,-2,r*1.25,-.6,.7);ctx.stroke();ctx.beginPath();ctx.arc(r*1.3,2,r*1.25,Math.PI-.6,Math.PI+.7);ctx.stroke();ctx.restore();}
+function cuDot(ctx,x,y,r){ctx.fillStyle=CU.CO;ctx.beginPath();ctx.arc(x,y,r||4,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();}
+function cuLabel(ctx,x,y,a,b,align){ctx.textAlign=align||'center';ctx.fillStyle='#fff';ctx.font='700 13px Barlow Condensed, Arial Narrow, sans-serif';ctx.fillText(a,x,y);
+  if(b){ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='500 11.5px Barlow, Arial, sans-serif';ctx.fillText(b,x,y+14);}}
+function cuHead(ctx,S,up,dir,r){r=r||12;const hx=S[0]+up[0]*r*1.65,hy=S[1]+up[1]*r*1.65;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hx,hy,r,0,7);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=r*.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+r*.25*dir,hy-r*.75);ctx.lineTo(hx+r*1.4*dir,hy-r*.6);ctx.stroke();
+  ctx.fillStyle='#1f4f99';ctx.beginPath();ctx.arc(hx+r*.5*dir,hy-r*.1,r*.18,0,7);ctx.fill();return [hx+r*.5*dir,hy-r*.1];}
+function cuGaze(ctx,eye,b){if(!eye||!b)return;ctx.save();ctx.strokeStyle='rgba(255,210,63,.85)';ctx.lineWidth=1.4;ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(eye[0],eye[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.restore();}
+/* Back of a hand, fingers up (what the player sees behind the ball). Right hand by default: thumb on the inside (left).
+   o.spread: degrees between fingers, o.th: thumb angle in radians, o.fl: finger length (1 = straight, smaller = wrist snapped). Returns tip positions. */
+function handBack(ctx,x,y,s,o){
+  const sp=o.spread||0,fl=[44,52,50,40].map(v=>v*(o.fl==null?1:o.fl)),fx=[-20,-7,6,19],th=o.th==null?-.55:o.th,m=o.mirror?-1:1;
+  ctx.save();ctx.translate(x,y);ctx.scale(m,1);ctx.lineJoin='round';ctx.fillStyle=CU.SK;ctx.strokeStyle=CU.DK;ctx.lineWidth=1.5;
+  fx.forEach((dx,i)=>{ctx.save();ctx.translate(dx*s,-28*s);ctx.rotate((i-1.5)*sp*RAD);ctx.fillStyle=CU.SK;ctx.beginPath();ctx.roundRect(-5.5*s,-fl[i]*s,11*s,(fl[i]+8)*s,5*s);ctx.fill();ctx.stroke();
+    if(fl[i]>18){ctx.fillStyle=CU.NAIL;ctx.beginPath();ctx.ellipse(0,(-fl[i]+7)*s,3.4*s,4.6*s,0,0,7);ctx.fill();ctx.stroke();}
+    ctx.strokeStyle='rgba(185,127,87,.6)';ctx.beginPath();ctx.moveTo(-3*s,(-fl[i]*.45)*s);ctx.lineTo(3*s,(-fl[i]*.45)*s);ctx.stroke();ctx.restore();});
+  ctx.fillStyle=CU.SK;ctx.beginPath();ctx.roundRect(-29*s,-32*s,58*s,64*s,[6*s,6*s,16*s,16*s]);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='rgba(185,127,87,.55)';fx.forEach(dx=>{ctx.beginPath();ctx.moveTo(dx*s,-26*s);ctx.lineTo(dx*s*.6,2*s);ctx.stroke();});
+  ctx.fillStyle=CU.SK;ctx.strokeStyle=CU.DK;ctx.fillRect(-24*s,30*s,48*s,28*s);ctx.beginPath();ctx.moveTo(-24*s,30*s);ctx.lineTo(-24*s,58*s);ctx.moveTo(24*s,30*s);ctx.lineTo(24*s,58*s);ctx.stroke();
+  ctx.save();ctx.translate(-30*s,2*s);ctx.rotate(th);ctx.beginPath();ctx.roundRect(-6.5*s,-32*s,13*s,36*s,6*s);ctx.fill();ctx.stroke();
+  ctx.fillStyle=CU.NAIL;ctx.beginPath();ctx.ellipse(0,-25*s,3.8*s,5*s,0,0,7);ctx.fill();ctx.stroke();ctx.restore();
+  ctx.restore();
+  const W2=(lx,ly)=>[x+m*lx,y+ly];
+  return {tips:fx.map((dx,i)=>{const r=(i-1.5)*sp*RAD;return W2(dx*s+Math.sin(r)*fl[i]*s,-28*s-Math.cos(r)*fl[i]*s);}),
+    thumb:W2(-30*s+Math.sin(th)*30*s,2*s-Math.cos(th)*30*s),web:W2(-22*s,-2*s)};}
+/* Side-view upper body: arm from shoulder S with upper arm u, forearm f, hand h (degrees). Ball sits on the palm side. */
+function cuArm(S,u,f,h,ua,fa,hl){const E=cuEnd(S,u,ua),Wr=cuEnd(E,f,fa),Hd=cuEnd(Wr,h,hl),M=cuEnd(Wr,h,hl*.55),n=nrm(h);return {E,Wr,Hd,M,n};}
+function drawArm(ctx,S,A,c,w){cuSeg(ctx,S,A.E,w+1,c);cuSeg(ctx,A.E,A.Wr,w,c);cuSeg(ctx,A.Wr,A.Hd,w+1,c);}
+function ik(S,T,L1,L2){const dx=T[0]-S[0],dy=T[1]-S[1],d=Math.max(1,Math.min(Math.hypot(dx,dy),L1+L2-1)),a=Math.atan2(dy,dx),c=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
+  const e1=[S[0]+L1*Math.cos(a+c),S[1]+L1*Math.sin(a+c)],e2=[S[0]+L1*Math.cos(a-c),S[1]+L1*Math.sin(a-c)];return e1[0]<e2[0]?e1:e2;}
+
+/* CLOSE-UP 1: catching with the W hands */
+function catchCloseUp(ctx,t){
+  const ph=[[0,'1 READY','Hands up, fingers spread, thumbs close'],[.3,'2 CATCH','Fingers behind the ball, eyes on it'],[.42,'3 CUSHION','Arms give, ball comes to the chest'],[.62,'4 BALL UP','Take it to the throwing shoulder']];
+  cuFrame(ctx,"PLAYER'S VIEW: THE W",'SIDE VIEW',200);
+  /* left: player's view */
+  ctx.save();ctx.beginPath();ctx.rect(0,0,199,206);ctx.clip();
+  const g=cuAt([{t:0,x:0,y:0,s:1,lh:1,rx:50},{t:.42,x:0,y:0,s:1,lh:1,rx:50},{t:.6,x:0,y:12,s:1.08,lh:1,rx:50},{t:.66,x:0,y:12,s:1.08,lh:1,rx:50},{t:.86,x:30,y:-22,s:.95,lh:0,rx:16},{t:.95,x:30,y:-22,s:.95,lh:0,rx:16},{t:1,x:0,y:0,s:1,lh:1,rx:50}],t);
+  const cx=100+g.x,cy=86+g.y;
+  if(t<.3){const v=ease(t/.3,'in');cuBall(ctx,lerp(100,cx,v),lerp(20,cy,v),lerp(7,44,v));}
+  ctx.save();ctx.translate(cx,cy);ctx.scale(g.s,g.s);
+  if(t>=.3)cuBall(ctx,0,0,44);
+  ctx.globalAlpha=g.lh;const L=handBack(ctx,-50,36,.74,{spread:9,th:-1,mirror:true});ctx.globalAlpha=1;
+  const R=handBack(ctx,g.rx,36,.74,{spread:9,th:-1});
+  ctx.restore();
+  const map=p=>[cx+(p[0])*g.s,cy+(p[1])*g.s];
+  if(t<.42&&g.lh>.9){const P=[L.tips[0],L.web,[(L.thumb[0]+R.thumb[0])/2,(L.thumb[1]+R.thumb[1])/2],R.web,R.tips[0]].map(map);
+    ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);P.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#ffd23f';ctx.font='700 18px Barlow Condensed, Arial Narrow, sans-serif';ctx.textAlign='center';ctx.fillText('W',P[2][0],P[2][1]+22);}
+  if(t>=.3&&t<.62)[...L.tips,L.thumb,...R.tips,R.thumb].map(map).forEach(p=>cuDot(ctx,p[0],p[1],3));
+  cuLabel(ctx,100,186,'FINGERS SPREAD IN A W','thumbs almost touch, behind the ball');
+  ctx.restore();
+  /* right: side view */
+  const k=cuAt([{t:0,u:60,f:130,o:[56,126],ln:0},{t:.28,u:62,f:128,o:[58,124],ln:0},{t:.36,u:82,f:104,o:[78,100],ln:4},{t:.42,u:80,f:106,o:[76,102],ln:4},
+    {t:.58,u:30,f:122,o:[26,120],ln:-4},{t:.66,u:30,f:122,o:[26,120],ln:-4},{t:.84,u:-90,f:178,o:[85,92],ln:-8},{t:.95,u:-90,f:178,o:[85,92],ln:-8},{t:1,u:60,f:130,o:[56,126],ln:0}],t);
+  const geo=q=>{const S=[262+q.ln,112],A=cuArm(S,q.u,q.f,q.f,40,38,14);return {S,A,ball:[A.M[0]+A.n[0]*17,A.M[1]+A.n[1]*17]};};
+  const gm=geo(k),cb=geo(cuAt([{t:0,u:82,f:104,o:[78,100],ln:4}],0)).ball;
+  ctx.save();ctx.beginPath();ctx.rect(201,0,199,206);ctx.clip();
+  const S=gm.S,S2=[S[0]+5,S[1]+4];
+  const A2=cuArm(S2,k.o[0],k.o[1],k.o[1],40,38,14);drawArm(ctx,S2,A2,CU.FAR,10);
+  cuSeg(ctx,[254,260],S,22,CU.BODY);const up=[(S[0]-254)/150,-1];const eye=cuHead(ctx,S,[up[0],-.99],1);
+  let b=null;if(t<.36){const v=t/.36;b=[lerp(430,cb[0],v),lerp(70,cb[1],v)];}else if(t<.97)b=gm.ball;
+  if(b&&t<.4)cuGaze(ctx,eye,b);if(b)cuBall(ctx,b[0],b[1],15);
+  drawArm(ctx,S,gm.A,CU.SK,12);
+  if(t>=.36&&t<.62)cuDot(ctx,gm.A.Hd[0],gm.A.Hd[1],4);
+  if(t<.3)cuLabel(ctx,394,180,'ARMS OUT EARLY','meet the ball in front','right');
+  else if(t>=.66&&t<.95)cuLabel(ctx,394,180,'READY TO PASS','ball above the shoulder','right');
+  ctx.restore();cuCaption(ctx,ph,t,.96);}
+
+/* Hand behind the ball, seen from behind the thrower (pass and shot) */
+function behindBall(ctx,t,rel,o){
+  ctx.save();ctx.beginPath();ctx.rect(0,0,149,206);ctx.clip();
+  const fl=cuAt([{t:0,v:1},{t:rel-.02,v:1},{t:rel+.08,v:.42},{t:.9,v:.42},{t:1,v:1}],t).v;
+  let b=null;if(t<rel)b=[75,86,42];else if(t<rel+.18){const v=ease((t-rel)/.18,'out');b=[75,lerp(86,o.endY,v),lerp(42,7,v)];}
+  if(b)cuBall(ctx,b[0],b[1],b[2]);
+  const h=handBack(ctx,75,116,.78,{spread:13,th:-.5,fl});
+  if(t<rel)[...h.tips,h.thumb].forEach(p=>cuDot(ctx,p[0],p[1],3.2));
+  if(t>=rel&&t<rel+.3){ctx.fillStyle='#ffd23f';ctx.font='700 13px Barlow Condensed, Arial Narrow, sans-serif';ctx.textAlign='center';ctx.fillText(o.snap,75,34);}
+  cuLabel(ctx,75,184,o.l1,o.l2);ctx.restore();}
+
+/* CLOSE-UP 2: shoulder pass */
+function passCloseUp(ctx,t){
+  const ph=[[0,'1 BALL UP','Ball above the shoulder, elbow high'],[.3,'2 STEP','Step with the opposite foot, point at the target'],[.46,'3 THROW','Elbow leads, the arm whips through'],[.56,'4 FLICK','Wrist snaps, fingers point at the target']];
+  cuFrame(ctx,'HAND BEHIND THE BALL','SIDE VIEW');
+  behindBall(ctx,t,.52,{endY:60,snap:'FLICK!',l1:'FINGERS SPREAD',l2:'ball on the finger pads'});
+  const keys=[{t:0,u:-90,f:178,h:178,o:[80,90],ln:-6},{t:.3,u:-92,f:176,h:176,o:[84,92],ln:-8},{t:.46,u:-200,f:190,h:190,o:[60,70],ln:2},
+    {t:.52,u:-245,f:120,h:115,o:[40,50],ln:8},{t:.62,u:-260,f:80,h:55,o:[20,15],ln:12},{t:.9,u:-260,f:80,h:55,o:[20,15],ln:12},{t:1,u:-450,f:178,h:178,o:[80,90],ln:-6}];
+  const k=cuAt(keys,t),geo=q=>{const S=[244+q.ln,132],A=cuArm(S,q.u,q.f,q.h,40,38,15);return {S,A,ball:[A.M[0]+A.n[0]*17,A.M[1]+A.n[1]*17]};};
+  const gm=geo(k),rb=geo(cuAt(keys,.52)).ball;
+  ctx.save();ctx.beginPath();ctx.rect(151,0,249,206);ctx.clip();
+  const S=gm.S,S2=[S[0]+5,S[1]+4],A2=cuArm(S2,k.o[0],k.o[1],k.o[1],40,38,14);drawArm(ctx,S2,A2,CU.FAR,10);
+  cuSeg(ctx,[236,280],S,22,CU.BODY);cuHead(ctx,S,[.1,-.99],1);
+  let b=null;if(t<.52)b=gm.ball;else if(t<.7){const v=(t-.52)/.18;b=[lerp(rb[0],430,v),lerp(rb[1],rb[1]-12,v)];}
+  if(b)cuBall(ctx,b[0],b[1],15);
+  drawArm(ctx,S,gm.A,CU.SK,12);
+  if(t<.3){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.setLineDash([3,3]);ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(S[0]-60,S[1]);ctx.lineTo(S[0]+40,S[1]);ctx.stroke();ctx.setLineDash([]);
+    cuLabel(ctx,394,36,'ELBOW AT SHOULDER HEIGHT','or higher','right');}
+  else if(t<.46)cuLabel(ctx,394,36,'STEP: OPPOSITE FOOT','right-hander steps on the left','right');
+  else if(t<.56)cuLabel(ctx,394,36,'ELBOW LEADS','then the hand','right');
+  else if(t<.9)cuLabel(ctx,394,36,'POINT AT THE TARGET','pass in front of a runner','right');
+  ctx.restore();cuCaption(ctx,ph,t,.92);}
+
+/* CLOSE-UP 3: dribble */
+function dribbleCloseUp(ctx,t){
+  const ph=[[0,'1 BALL RISES','Eyes up, the hand waits above'],[.3,'2 MEET','Finger pads meet the ball'],[.42,'3 CUSHION','The hand rides up a little'],[.55,'4 PUSH','Wrist and fingers push it down']];
+  cuFrame(ctx,'HAND ON THE BALL','SIDE VIEW',170);
+  const by=cuAt([{t:0,v:140},{t:.3,v:84,e:'out'},{t:.42,v:74,e:'out'},{t:.55,v:82,e:'in'},{t:1,v:140,e:'in'}],t).v;
+  const contact=t>=.28&&t<.6,vy=contact?by:cuAt([{t:0,v:86},{t:.28,v:84},{t:.6,v:82},{t:.75,v:88},{t:1,v:86}],t).v;
+  const pa=cuAt([{t:0,v:-150},{t:.42,v:-166},{t:.55,v:-138},{t:.7,v:-150},{t:1,v:-150}],t).v;
+  /* left: side close-up of the hand */
+  ctx.save();ctx.beginPath();ctx.rect(0,0,169,206);ctx.clip();
+  ctx.fillStyle='#173f7d';ctx.fillRect(0,168,169,38);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(0,168,169,2);
+  const r=28,B=[80,by],pol=(c,a,d)=>[c[0]+Math.cos(a*RAD)*d,c[1]+Math.sin(a*RAD)*d],V=[80,vy];
+  cuBall(ctx,B[0],B[1],r);
+  const K=pol(V,-122,r+9),M=pol(V,-86,r+4),T=pol(V,-48,r+1),Wr=pol(K,pa,24),F=pol(Wr,-128,110);
+  cuSeg(ctx,Wr,F,16,CU.SK);cuSeg(ctx,K,Wr,17,CU.SK);
+  ctx.strokeStyle=CU.SK;ctx.lineWidth=10;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(K[0],K[1]);ctx.lineTo(M[0],M[1]);ctx.lineTo(T[0],T[1]);ctx.stroke();
+  const P=[lerp(Wr[0],K[0],.4),lerp(Wr[1],K[1],.4)];cuSeg(ctx,P,pol(P,-75,18),7,CU.SK);
+  if(contact){cuDot(ctx,M[0],M[1],3.5);cuDot(ctx,T[0],T[1],3.5);
+    const pm=[lerp(Wr[0],K[0],.6),lerp(Wr[1],K[1],.6)],ps=pol(B,Math.atan2(pm[1]-B[1],pm[0]-B[0])/RAD,r);
+    ctx.strokeStyle='#ffd23f';ctx.lineWidth=1.5;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(pm[0],pm[1]+6);ctx.lineTo(ps[0],ps[1]);ctx.stroke();ctx.setLineDash([]);}
+  if(t>=.55&&t<.75){ctx.fillStyle='#ffd23f';ctx.font='700 13px Barlow Condensed, Arial Narrow, sans-serif';ctx.textAlign='center';ctx.fillText('PUSH',130,by+4);}
+  cuLabel(ctx,84,186,'FINGER PADS, PALM OFF','push, never slap');
+  ctx.restore();
+  /* right: whole body, ball at hip height, eyes up */
+  ctx.save();ctx.beginPath();ctx.rect(171,0,229,206);ctx.clip();
+  const ry=by+50,bx=346,hip=[288,126],S=[300,70];
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(171,200,229,2);
+  cuSeg(ctx,hip,[272,162],13,CU.FAR);cuSeg(ctx,[272,162],[266,198],12,CU.FAR);
+  ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(176,124);ctx.lineTo(398,124);ctx.stroke();ctx.setLineDash([]);
+  const S2=[S[0]+4,S[1]+4];cuSeg(ctx,S2,[296,108],10,CU.FAR);cuSeg(ctx,[296,108],[316,112],10,CU.FAR);
+  cuSeg(ctx,hip,[306,160],15,CU.BODY);cuSeg(ctx,[306,160],[300,198],13,CU.BODY);cuSeg(ctx,hip,S,20,CU.BODY);
+  const eye=cuHead(ctx,S,[.2,-.98],1,11);
+  ctx.strokeStyle='rgba(255,210,63,.9)';ctx.lineWidth=1.4;ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(eye[0],eye[1]);ctx.lineTo(398,eye[1]-4);ctx.stroke();ctx.setLineDash([]);
+  cuBall(ctx,bx,ry,10);
+  const Hd=[bx-4,(contact?ry:vy+50)-12],E=ik(S,Hd,34,34);cuSeg(ctx,S,E,11,CU.SK);cuSeg(ctx,E,Hd,10,CU.SK);ctx.fillStyle=CU.SK;ctx.beginPath();ctx.ellipse(Hd[0]+3,Hd[1],8,4,0,0,7);ctx.fill();
+  cuLabel(ctx,396,eye[1]-12,'EYES UP','','right');cuLabel(ctx,178,118,'HIP HEIGHT','','left');
+  ctx.restore();cuCaption(ctx,ph,t,1.1);}
+
+/* CLOSE-UP 4: jump shot arm and release */
+function shotCloseUp(ctx,t){
+  const ph=[[0,'1 TAKE OFF','Opposite foot, the knee drives up'],[.22,'2 BALL HIGH','Elbow above the shoulder'],[.42,'3 RELEASE','At the top of the jump'],[.52,'4 SNAP','Wrist snaps, fingers to the corner']];
+  cuFrame(ctx,'HAND BEHIND THE BALL','SIDE VIEW (IN THE AIR)');
+  behindBall(ctx,t,.46,{endY:128,snap:'SNAP DOWN!',l1:'WRIST SNAPS DOWN',l2:'fingers point to the corner'});
+  const keys=[{t:0,air:0,hx:184,tr:14,u:-60,f:210,h:210,o:[50,90],n:[-30,-60],l:[25,5]},{t:.22,air:20,hx:200,tr:0,u:-120,f:165,h:165,o:[100,110],n:[95,0],l:[-2,-6]},
+    {t:.38,air:24,hx:208,tr:4,u:-125,f:160,h:160,o:[100,110],n:[90,5],l:[-4,-8]},{t:.46,air:22,hx:212,tr:10,u:-205,f:145,h:145,o:[70,60],n:[80,0],l:[-6,-14]},
+    {t:.54,air:19,hx:216,tr:20,u:-250,f:80,h:55,o:[30,20],n:[60,-10],l:[-4,-20]},{t:.74,air:0,hx:226,tr:22,u:-290,f:55,h:45,o:[30,40],n:[40,-30],l:[30,-30]},
+    {t:.93,air:0,hx:226,tr:22,u:-290,f:55,h:45,o:[30,40],n:[40,-30],l:[30,-30]},{t:1,air:0,hx:184,tr:14,u:-60,f:210,h:210,o:[50,90],n:[-30,-60],l:[25,5]}];
+  const k=cuAt(keys,t),fade=Math.max(0,Math.min(1,(1-t)/.06,t/.04));
+  const geo=q=>{const drop=a=>Math.cos(a[0]*RAD)*30+Math.cos(a[1]*RAD)*30,Hp=[q.hx,200-q.air-Math.max(drop(q.n),drop(q.l))-3],up=[Math.sin(q.tr*RAD),-Math.cos(q.tr*RAD)],S=[Hp[0]+up[0]*40,Hp[1]+up[1]*40],A=cuArm(S,q.u,q.f,q.h,30,28,12);
+    return {Hp,up,S,A,ball:[A.M[0]+A.n[0]*13,A.M[1]+A.n[1]*13]};};
+  const gm=geo(k),rb=geo(cuAt(keys,.46)).ball;
+  ctx.save();ctx.beginPath();ctx.rect(151,0,249,206);ctx.clip();
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(151,200,249,2);
+  ctx.globalAlpha=fade;
+  const {Hp,S,A}=gm,leg=(a,c,w)=>{const Kn=cuEnd(Hp,a[0],30);cuSeg(ctx,Hp,Kn,w,c);cuSeg(ctx,Kn,cuEnd(Kn,a[1],30),w-1,c);};
+  leg(k.l,CU.FAR,12);const S2=[S[0]+4,S[1]+3],A2=cuArm(S2,k.o[0],k.o[1],k.o[1],30,28,10);drawArm(ctx,S2,A2,CU.FAR,8);
+  leg(k.n,CU.BODY,13);cuSeg(ctx,Hp,S,18,CU.BODY);cuHead(ctx,S,gm.up,1,10);
+  let b=null;if(t<.46)b=gm.ball;else if(t<.62){const v=(t-.46)/.16;b=[lerp(rb[0],420,v),lerp(rb[1],176,v)];}
+  if(b)cuBall(ctx,b[0],b[1],11);
+  drawArm(ctx,S,A,CU.SK,9);
+  if(t>=.4&&t<.56)cuDot(ctx,A.Hd[0],A.Hd[1],3.5);
+  ctx.globalAlpha=1;
+  const lb=t<.22?['OPPOSITE FOOT','right-hander: take off from the left']:t<.42?['ELBOW HIGH','ball above and behind the head']:t<.52?['RELEASE AT THE TOP','before you land']:t<.9?['AIM LOW OR HIGH','into a corner']:null;
+  if(lb)cuLabel(ctx,394,30,lb[0],lb[1],'right');
+  ctx.restore();cuCaption(ctx,ph,t,.95);}
+
+/* CLOSE-UP 5: aim for the corners (shooter's view of the goal) */
+const gkFig=prepFig({front:true,sc:1.02,x:226,keys:[{t:0,p:'fGK'},{t:.45,p:'fGK'},{t:.56,p:'fGKr',x:244},{t:.92,p:'fGKr',x:244},{t:1,p:'fGK',x:226}]});
+function aimCloseUp(ctx,t){
+  const ph=[[0,'1 LOOK','Look at the goalkeeper before you shoot'],[.25,'2 PICK','Pick the side the keeper leaves open'],[.45,'3 SHOOT','Aim for a corner: precision beats power'],[.64,'4 GOAL','Corners are the hardest shots to stop']];
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#1f4f99';ctx.fillRect(0,0,W,H);ctx.fillStyle=C.ground;ctx.fillRect(0,G,W,H-G);
+  const gx0=100,gx1=300,gy=G-133;
+  ctx.fillStyle='rgba(10,25,50,.35)';ctx.fillRect(gx0,gy,gx1-gx0,G-gy);
+  ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1;for(let x=gx0;x<=gx1;x+=14){ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,G);ctx.stroke();}for(let y=gy;y<=G;y+=14){ctx.beginPath();ctx.moveTo(gx0,y);ctx.lineTo(gx1,y);ctx.stroke();}
+  if(t>=.25&&t<.5){ctx.fillStyle='rgba(63,179,127,'+(.28*Math.min(1,(t-.25)*12,(.5-t)*12))+')';ctx.fillRect(gx0,gy,96,G-gy);cuLabel(ctx,148,gy+70,'OPEN SIDE','');}
+  const tg=[[128,gy+26],[272,gy+26],[128,G-26],[272,G-26]];
+  tg.forEach((p,i)=>{const on=i===0&&t>=.25;ctx.strokeStyle=on?'#ffd23f':'rgba(255,107,91,.75)';ctx.lineWidth=on?3:2;ctx.setLineDash(on?[]:[4,4]);ctx.beginPath();ctx.arc(p[0],p[1],20+(on?Math.sin(t*40)*2:0),0,7);ctx.stroke();ctx.setLineDash([]);});
+  drawFig(ctx,figAt(gkFig,t),gkFig);
+  const post=(x0,y0,x1,y1)=>{ctx.lineCap='butt';ctx.lineWidth=8;ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.strokeStyle='#e05a4f';ctx.setLineDash([16,16]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([]);};
+  post(gx0-4,G,gx0-4,gy-4);post(gx1+4,G,gx1+4,gy-4);post(gx0-8,gy-4,gx1+8,gy-4);
+  let b=null;if(t<.45)b=[350,238,40];else if(t<.62){const v=ease((t-.45)/.17,'out');b=[lerp(350,128,v),lerp(238,gy+26,v)-40*v*(1-v)*4,lerp(40,9,v)];}else if(t<.94)b=[128,gy+26,9];
+  if(b)cuBall(ctx,b[0],b[1],b[2],t*3);
+  if(t<.25){cuLabel(ctx,200,gy-14,'WHERE IS THE KEEPER?','');}
+  if(t>=.62&&t<.94){ctx.fillStyle='#ffd23f';ctx.font='700 22px Barlow Condensed, Arial Narrow, sans-serif';ctx.textAlign='center';ctx.fillText('GOAL!',128,gy-12);}
+  cuCaption(ctx,ph,t,.97);}
+
+/* ---------- Top-down court (goal on the right). Positions in metres: d = distance from the goal line, w = across (0 = centre) ---------- */
+const TX=d=>385-11*d,TY=w=>120+11*w;
+function keyPos(k,t){if(t<=k[0][0])return [k[0][1],k[0][2]];
+  for(let i=0;i<k.length-1;i++){const a=k[i],b=k[i+1];if(t<b[0]){const u=(t-a[0])/(b[0]-a[0]);return [lerp(a[1],b[1],u),lerp(a[2],b[2],u)];}}
+  const z=k[k.length-1];return [z[1],z[2]];}
+function topCourt(ctx){
+  ctx.fillStyle='#1f4f99';ctx.fillRect(0,0,W,H);ctx.fillStyle='#173f7d';ctx.fillRect(0,0,W,10);ctx.fillRect(0,230,W,10);ctx.fillRect(385,0,15,H);
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.strokeRect(-5,10,390,220);
+  ctx.beginPath();ctx.moveTo(TX(20),10);ctx.lineTo(TX(20),230);ctx.stroke();
+  const D=r=>{ctx.beginPath();ctx.moveTo(385,103.5-r);ctx.arc(385,103.5,r,-Math.PI/2,Math.PI,true);ctx.lineTo(385-r,136.5);ctx.arc(385,136.5,r,Math.PI,Math.PI/2,true);};
+  ctx.save();ctx.beginPath();ctx.rect(0,10,385,220);ctx.clip();
+  D(66);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.12)';ctx.fill();ctx.stroke();
+  ctx.setLineDash([6,6]);ctx.lineWidth=1.5;D(99);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+  ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(TX(7),114.5);ctx.lineTo(TX(7),125.5);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(385,103.5,9,33);ctx.strokeStyle='#fff';ctx.strokeRect(385,103.5,9,33);
+  ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='600 11px Barlow Condensed, Arial Narrow, sans-serif';ctx.textAlign='center';ctx.fillText('6 m',TX(6)+3,224);ctx.fillText('9 m',TX(8.7),224);ctx.fillText('halfway',TX(20),224);}
+const COL={a:'#ff6b5b',c:'#ff6b5b',d:'#ffffff',g:'#3fb37f'};
+function topRender(ctx,sc,t){
+  topCourt(ctx);
+  const fw=sc.fade||.06,fade=Math.max(0,Math.min(1,t/fw,(1-t)/fw)),pos=(i,tt)=>{const q=keyPos(sc.pl[i].k,tt);return [TX(q[0]),TY(q[1])];};
+  (sc.cones||[]).forEach(c=>{const x=TX(c[0]),y=TY(c[1]);ctx.fillStyle='#ff8a3d';ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+6,y+5);ctx.lineTo(x-6,y+5);ctx.fill();});
+  ctx.globalAlpha=fade;
+  for(const e of sc.fx||[])if(e.type==='link'&&t>=e.t0&&t<=e.t1)drawFx(ctx,[e],t,pos);
+  sc.pl.forEach((p,i)=>{const P=pos(i,t);ctx.fillStyle=COL[p.c];for(let j=4;j>0;j--){const Q=pos(i,Math.max(0,t-j*.025));if(Math.hypot(Q[0]-P[0],Q[1]-P[1])<1.5)continue;ctx.globalAlpha=fade*(.3-j*.06);ctx.beginPath();ctx.arc(Q[0],Q[1],3,0,7);ctx.fill();}});
+  sc.pl.forEach((p,i)=>{const [x,y]=pos(i,t);ctx.globalAlpha=fade*(p.faint?.45:1);
+    ctx.fillStyle=COL[p.c];ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();ctx.strokeStyle='#0f141b';ctx.lineWidth=1.5;ctx.stroke();
+    if(p.c==='c'){ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,11.5,0,7);ctx.stroke();}
+    const n=p.n||(p.c==='g'?'GK':p.c==='c'?'C':'');ctx.fillStyle=p.c==='d'?'#1f4f99':'#111';ctx.font='700 9px Barlow, Arial, sans-serif';ctx.textAlign='center';ctx.fillText(n,x,y+3);});
+  (sc.balls||[sc.ball]).forEach((ks,bi)=>{const b=topBall(sc,t,pos,ks,bi?6:-5);
+  if(b){const r=b.dr?3.5+1.8*Math.abs(Math.sin(t*90)):4.5;ctx.globalAlpha=fade;ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(b.p[0],b.p[1],r,0,7);ctx.fill();ctx.strokeStyle='#7a4f00';ctx.lineWidth=1;ctx.stroke();}});
+  ctx.globalAlpha=1;
+  const fx=(sc.fx||[]).filter(e=>e.type!=='link').map(e=>{if(e.type==='pop'){const P=e.at!=null?pos(e.at,t):[TX(e.p[0]),TY(e.p[1])];return {...e,x:P[0],y:P[1]-14};}
+    return {...e,x1:TX(e.a[0]),y1:TY(e.a[1]),x2:TX(e.b[0]),y2:TY(e.b[1])};});
+  drawFx(ctx,fx,t);}
+function topBall(sc,t,pos,ks,oy){
+  const at=k=>{if(k.p!=null){const P=pos(k.p,t);return [P[0]+6,P[1]+oy];}return [TX(k.d),TY(k.w)];};
+  if(t<=ks[0].t)return ks[0].hide?null:{p:at(ks[0]),dr:ks[0].dr};
+  for(let i=0;i<ks.length-1;i++){const a=ks[i],b=ks[i+1];
+    if(t<b.t){if(a.hide)return null;if(b.hide)return {p:at(a)};const u=(t-a.t)/(b.t-a.t),P=at(a),Q=at(b);return {p:[lerp(P[0],Q[0],u),lerp(P[1],Q[1],u)],dr:a.dr&&a.p===b.p};}}
+  const z=ks[ks.length-1];return z.hide?null:{p:at(z)};}
+
+/* ---------- Scenes ---------- */
+const S=[];
+const add=o=>{o.figs=(o.figs||[]).map(prepFig);if(o.pl)o.draw=(ctx,t)=>topRender(ctx,o,t);S.push(o);};
+const K=(t,p,o)=>Object.assign({t,p},o||{});
+const pl=(c,n,k,o)=>Object.assign({c,n,k},o||{});
+
+/* Close-ups */
+add({kind:'tech',title:'Catch: the W hands',dur:4.6,draw:catchCloseUp,phases:[0,.3,.42,.62],
+ cue:'"Make a W behind the ball and let it land in your fingers like a soft net."',
+ desc:'Left: what you see. Both hands are up early, fingers spread, thumbs almost touching, so the thumbs and index fingers make a W behind the ball. Red dots show the contact points: the finger pads, not the palms. Right: the arms reach out to meet the ball, then bend to cushion it and take it straight up to the throwing shoulder.'});
+add({kind:'tech',title:'Shoulder pass: hand and arm',dur:4.6,draw:passCloseUp,phases:[0,.3,.46,.56],
+ cue:'"Throw the ball to your partner\'s chest, then point at them."',
+ desc:'Left: the hand from behind. Fingers spread wide behind the ball, the ball rests on the finger pads, not the palm. At release the wrist flicks so the fingers fold over the ball. Right: ball above the shoulder with the elbow at shoulder height, step with the opposite foot, the elbow leads, then the arm whips through and the fingers point at the target.'});
+add({kind:'tech',title:'Dribble: finger pads',dur:3.6,draw:dribbleCloseUp,phases:[0,.3,.42,.55],
+ cue:'"Push the ball into the floor with your fingertips, eyes on the court."',
+ desc:'Left: the finger pads meet the ball as it rises, the hand rides up a little to cushion it, then the wrist and fingers push it down. The palm stays off the ball (yellow gap). Right: the ball bounces no higher than the hip, in front and a little to the side, while the eyes look at the court, not the ball.'});
+add({kind:'tech',title:'Jump shot: arm and release',dur:4.6,draw:shotCloseUp,phases:[0,.22,.42,.52],
+ cue:'"Jump up and forward, then throw the ball down into the corner."',
+ desc:'Left: the same hand position as the pass, behind the ball with fingers spread; at release the wrist snaps down. Right: take off from the foot opposite the throwing arm while the other knee drives up. The elbow stays above the shoulder, the ball is released at the top of the jump, before landing, and the fingers finish pointing at the corner.'});
+add({kind:'tech',title:'Aim for the corners',dur:4.4,draw:aimCloseUp,phases:[0,.25,.45,.64],
+ cue:'"Look at the keeper, then hit the empty corner."',
+ desc:'The goal as the shooter sees it. Look at the goalkeeper first, pick the side they leave open, and aim for one of the four corners. Goalkeepers stop the shots that come straight at them, so precision beats power.'});
+
+/* Side-view techniques */
+add({kind:'tech',title:'Shoulder pass',dur:3,fade:.08,
+ desc:'Ball up above the shoulder, step with the opposite foot towards the target, elbow leads, wrist flicks. The partner catches with W hands at chest height.',
+ props:[{type:'dist',x1:100,x2:300,text:'4 m'}],
+ figs:[{x:100,keys:[K(0,'hold'),K(.18,'passBack'),K(.32,'passBack'),K(.4,'passRel'),K(.5,'passFol'),K(.9,'passFol'),K(1,'hold')]},
+       {x:300,dir:-1,keys:[K(0,'recv'),K(.55,'recv'),K(.62,'catch'),K(.72,'hold'),K(.9,'hold'),K(1,'recv')]}],
+ ball:[{t:0,f:0,at:'top'},{t:.18,f:0,at:'hand',atT:.18},{t:.38,f:0,at:'hand',atT:.38},{t:.6,f:1,at:'top',atT:.6,h:8},{t:.9,f:1,at:'top',atT:.9},{t:.92,hide:true},{t:1,f:0,at:'top',atT:0}],
+ fx:[{type:'pop',t0:.16,t1:.4,x:110,y:40,text:'OPPOSITE FOOT FORWARD'},{type:'pop',t0:.58,t1:.85,x:300,y:40,text:'W HANDS'}]});
+add({kind:'tech',title:'Bounce pass',dur:3,fade:.08,
+ desc:'Use it to get past a tall defender with arms up. Push the ball down so it bounces about two thirds of the way to your team-mate and comes up at their hips.',
+ figs:[{bg:true,dir:-1,x:205,keys:[K(0,'def'),K(1,'def')]},
+       {x:90,keys:[K(0,'hold'),K(.2,'bpBack'),K(.36,'bpRel'),K(.85,'bpRel'),K(1,'hold')]},
+       {x:320,dir:-1,keys:[K(0,'recv'),K(.56,'recv'),K(.64,'catch'),K(.74,'hold'),K(.9,'hold'),K(1,'recv')]}],
+ ball:[{t:0,f:1,at:'top'},{t:.2,f:1,at:'hand',atT:.2},{t:.36,f:1,at:'hand',atT:.36},{t:.5,x:240,y:199},{t:.64,f:2,at:'top',atT:.64},{t:.9,f:2,at:'top',atT:.9},{t:.92,hide:true},{t:1,f:1,at:'top',atT:0}],
+ fx:[{type:'pop',t0:.45,t1:.66,x:240,y:150,text:'BOUNCE 2/3 OF THE WAY'}]});
+add((()=>{const k=[],b=[];for(let i=0;i<=8;i++){const t=i*.1,x=50+i*34;k.push(K(t,i%2?'drB':'drA',{x}));b.push(i%2?{t,x:x+22,y:199}:{t,f:0,at:'hand',atT:t,dy:12});}
+  k.push(K(.88,'hold',{x:330}),K(.94,'hold',{x:330}),K(1,'drA',{x:50}));b.push({t:.88,f:0,at:'top',atT:.88},{t:.94,f:0,at:'top',atT:.94},{t:.95,hide:true},{t:1,f:0,at:'hand',atT:0,dy:12});
+  return {kind:'tech',title:'Dribble',dur:3,fade:.08,desc:'Push the ball with the finger pads, at hip height, a little in front. Eyes up to see team-mates. In a game, dribble only to escape pressure or on a fast break: a pass is faster.',
+   figs:[{keys:k}],ball:b,fx:[{type:'pop',t0:.08,t1:.4,x:150,y:30,text:'EYES UP'},{type:'pop',t0:.45,t1:.8,x:260,y:30,text:'ONLY TO ESCAPE OR ON A BREAK'}]};})());
+add({kind:'tech',title:'Catch and 3 steps',dur:3.4,fade:.08,
+ desc:'Catch on the run, then you may take up to 3 steps and hold the ball for up to 3 seconds. Use them to get closer, then pass or shoot. A 4th step is a foul.',
+ figs:[{bg:true,x:60,keys:[K(0,'passBack'),K(.06,'passRel'),K(.12,'passFol'),K(.9,'passFol'),K(1,'passBack')]},
+       {x:110,keys:[K(0,'runA',{x:110}),K(.1,'runB',{x:145}),K(.18,'catch',{x:172}),K(.3,'hrA',{x:212}),K(.42,'hrB',{x:252}),K(.54,'hrA',{x:290}),K(.62,'passBack',{x:298}),K(.7,'passRel',{x:304}),K(.78,'passFol',{x:308}),K(.92,'passFol',{x:308}),K(1,'runA',{x:110})]}],
+ ball:[{t:0,f:0,at:'hand',atT:0},{t:.06,f:0,at:'hand',atT:.06},{t:.18,f:1,at:'top',atT:.18},{t:.54,f:1,at:'top'},{t:.62,f:1,at:'hand',atT:.62},{t:.7,f:1,at:'hand',atT:.7},{t:.86,x:430,y:110},{t:.87,hide:true},{t:1,f:0,at:'hand',atT:0}],
+ fx:[{type:'pop',t0:.16,t1:.3,x:176,y:40,text:'CATCH'},{type:'pop',t0:.28,t1:.4,x:212,y:186,text:'1'},{type:'pop',t0:.4,t1:.52,x:252,y:186,text:'2'},{type:'pop',t0:.52,t1:.64,x:290,y:186,text:'3'},{type:'pop',t0:.68,t1:.9,x:330,y:40,text:'PASS!'}]});
+add({kind:'tech',title:'Jump shot',dur:3.6,fade:.08,
+ desc:'Three steps, take off from the foot opposite the throwing arm, ball high, shoot at the top of the jump. You may land inside the goal area if the ball has left your hand before you land.',
+ props:[{type:'zone',x:335,w:70,label:'goal area'},{type:'goal',x:372}],
+ figs:[{dir:-1,x:350,keys:[K(0,'gk'),K(.48,'gk'),K(.58,'gkHi',{x:350}),K(1,'gk')]},
+       {x:40,keys:[K(0,'hrA',{x:40}),K(.12,'hrB',{x:85}),K(.24,'hrA',{x:130}),K(.34,'jsPlant',{x:172}),K(.42,'jsUp',{x:196,air:38}),K(.5,'jsRel',{x:218,air:44}),K(.56,'jsSnap',{x:232,air:30}),K(.68,'jsLand',{x:252}),K(.92,'jsLand',{x:252}),K(1,'hrA',{x:40})]}],
+ ball:[{t:0,f:1,at:'top'},{t:.24,f:1,at:'top',atT:.24},{t:.34,f:1,at:'hand',atT:.34},{t:.5,f:1,at:'hand',atT:.5},{t:.64,x:384,y:104},{t:.8,x:388,y:199,e:'in'},{t:.92,x:388,y:199},{t:.93,hide:true},{t:1,f:1,at:'top',atT:0}],
+ fx:[{type:'pop',t0:.3,t1:.46,x:172,y:186,text:'TAKE OFF: OPPOSITE FOOT'},{type:'pop',t0:.5,t1:.66,x:230,y:24,text:'AIM FOR THE CORNER'},{type:'pop',t0:.66,t1:.9,x:330,y:40,text:'GOAL!'}]});
+add({kind:'tech',title:'Defence: step out and back',dur:3.6,fade:.08,
+ desc:'Wait on the 6 m line in your zone. When the player in front of you gets the ball, step out with arms up. As soon as the ball moves away, go back to your place on the line.',
+ props:[{type:'zone',x:337,w:74,label:'goal area'}],
+ figs:[{bg:true,x:226,keys:[K(0,'recv'),K(.44,'recv'),K(.5,'catch'),K(.6,'hold'),K(1,'recv')]},
+       {dir:-1,x:292,keys:[K(0,'def'),K(.14,'def'),K(.3,'defOut',{x:246}),K(.48,'def',{x:246}),K(.68,'def',{x:292}),K(1,'def',{x:292})]},
+       {x:140,keys:[K(0,'hold',{x:140}),K(.1,'hrA',{x:160}),K(.2,'hrB',{x:180}),K(.3,'hold',{x:184}),K(.38,'passBack',{x:184}),K(.44,'passRel'),K(.52,'passFol'),K(.9,'passFol'),K(1,'hold',{x:140})]}],
+ ball:[{t:0,f:2,at:'top'},{t:.3,f:2,at:'top',atT:.3},{t:.38,f:2,at:'hand',atT:.38},{t:.43,f:2,at:'hand',atT:.43},{t:.5,f:0,at:'top',atT:.5,h:6},{t:.9,f:0,at:'top',atT:.9},{t:.92,hide:true},{t:1,f:2,at:'top',atT:0}],
+ fx:[{type:'pop',t0:.18,t1:.42,x:250,y:24,text:'STEP OUT, ARMS UP'},{type:'pop',t0:.55,t1:.85,x:300,y:24,text:'BACK TO THE 6 M LINE'}]});
+
+/* Top-down: positioning technique */
+add({kind:'tech',title:'Get free to receive',dur:4,
+ desc:'Top view, goal on the right. Red: attackers. White: defender. If a defender stands between you and the ball (red dashed line), you are not a passing option. Move into the free space, call for the ball, and it can reach you (green line).',
+ pl:[pl('a','1',[[0,12,-4],[1,12,-4]]),pl('a','2',[[0,8,3],[.3,8,3],[.5,11,5.5],[.88,11,5.5],[1,8,3]]),pl('d','',[[0,9,1.4],[.55,9,1.4],[.75,10,3.3],[.9,10,3.3],[1,9,1.4]])],
+ ball:[{t:0,p:0},{t:.55,p:0},{t:.68,p:1},{t:.88,p:1},{t:.9,hide:true},{t:1,p:0}],
+ fx:[{type:'link',t0:0,t1:.3,a:0,b:1,col:'#ff8a7e'},{type:'pop',t0:.04,t1:.3,at:1,text:'HIDDEN: NOT AN OPTION',col:'#ffb4a8'},{type:'link',t0:.48,t1:.62,a:0,b:1,col:'#7fe0b0'},{type:'pop',t0:.45,t1:.66,at:1,text:'FREE SPACE: CALL!',col:'#7fe0b0'}]});
+
+/* Warm-up drills */
+/* defenders follow their attacker a little late, on the goal side */
+const shadow=(k,dd,dw)=>k.map(([t,d,w])=>[Math.min(1,t+.06),d+dd,w+dw]);
+const A5=[[[0,16,-5],[.08,16,-5],[.38,13,-1],[.56,13,-1],[.9,17,1],[1,16,-5]],[[0,17,3],[.24,17,3],[.55,13,5],[.72,13,5],[1,17,3]],[[0,12.5,-5.5],[.4,12.5,-5.5],[.7,16.5,-3],[.92,16.5,-3],[1,12.5,-5.5]]];
+add({kind:'drill',title:'3 v 3: 5 passes',dur:5,fade:.06,
+ desc:'Your team splits into 3 v 3. Five passes in a row score 1 point; first to 3 points wins. Spread out and move into free space after every pass.',
+ pl:[...A5.map((k,i)=>pl('a',String(i+1),k)),...A5.map(k=>pl('d','',shadow(k,-1.9,1.1)))],
+ ball:[{t:0,p:0},{t:.08,p:0},{t:.16,p:1},{t:.24,p:1},{t:.32,p:2},{t:.4,p:2},{t:.48,p:0},{t:.56,p:0},{t:.64,p:1},{t:.72,p:1},{t:.8,p:2},{t:.92,p:2},{t:.94,hide:true},{t:1,p:0}],
+ fx:[{type:'pop',t0:.15,t1:.26,at:1,text:'1'},{type:'pop',t0:.31,t1:.42,at:2,text:'2'},{type:'pop',t0:.47,t1:.58,at:0,text:'3'},{type:'pop',t0:.63,t1:.74,at:1,text:'4'},{type:'pop',t0:.79,t1:.9,at:2,text:'5'},{type:'pop',t0:.82,t1:.98,p:[14.5,0],text:'5 PASSES: +1 POINT',col:'#7fe0b0'}]});
+const A3=[[[0,14,-4],[.1,14,-4],[.35,11.5,-1.5],[.6,11.5,-1.5],[1,14,-4]],[[0,14,4],[.25,14,4],[.55,10.5,3],[1,14,4]],[[0,12,-7],[.3,12,-7],[.5,10,-4],[.62,8,-2.5],[.9,8,-2.5],[1,12,-7]]];
+add({kind:'drill',title:'3 v 3: 3 passes then score',dur:5,fade:.06,
+ desc:'3 v 3 with no goalkeeper. After 3 passes in a row your team may try to score. Move into free space so the third pass finds a shooter.',
+ pl:[...A3.map((k,i)=>pl('a',String(i+1),k)),...A3.map(k=>pl('d','',shadow(k,-1.9,1)))],
+ ball:[{t:0,p:0},{t:.1,p:0},{t:.18,p:1},{t:.3,p:1},{t:.38,p:0},{t:.45,p:0},{t:.53,p:2},{t:.62,p:2},{t:.7,d:0,w:.9},{t:.76,d:-.6,w:.9},{t:.92,d:-.6,w:.9},{t:.94,hide:true},{t:1,p:0}],
+ fx:[{type:'pop',t0:.17,t1:.28,at:1,text:'1'},{type:'pop',t0:.37,t1:.46,at:0,text:'2'},{type:'pop',t0:.52,t1:.62,at:2,text:'3 PASSES: SHOOT!'},{type:'pop',t0:.7,t1:.9,p:[3,4],text:'GOAL!'}]});
+add({kind:'drill',title:'Shooting 2 v 2',dur:4.6,fade:.07,
+ desc:'2 attackers against 2 defenders and a goalkeeper. Defenders stay for 5 attacks, then rotate. Pass when a defender steps on you; shoot when you are free.',
+ pl:[pl('g','',[[0,.6,0],[.45,.6,.3],[.6,.6,-.3],[1,.6,0]]),pl('a','1',[[0,11,-3],[.15,10.2,-2.6],[.9,10.2,-2.6],[1,11,-3]]),pl('a','2',[[0,11,3.5],[.3,11,3.5],[.5,8.4,2.2],[.9,8.4,2.2],[1,11,3.5]]),
+     pl('d','',[[0,7.6,-2],[.12,8.6,-2.4],[.4,8.6,-2.4],[.6,7.8,-1.2],[1,7.6,-2]]),pl('d','',[[0,7.4,3.2],[.3,7.4,3.2],[.5,7.6,3.6],[.9,7.6,3.6],[1,7.4,3.2]])],
+ ball:[{t:0,p:1},{t:.2,p:1},{t:.3,p:2},{t:.48,p:2},{t:.56,d:0,w:-1.1},{t:.64,d:-.6,w:-1.1},{t:.9,d:-.6,w:-1.1},{t:.92,hide:true},{t:1,p:1}],
+ fx:[{type:'pop',t0:.1,t1:.26,at:1,text:'DEFENDER ON YOU: PASS'},{type:'pop',t0:.38,t1:.52,at:2,text:'FREE: JUMP SHOT'},{type:'pop',t0:.58,t1:.86,p:[3,-4],text:'GOAL: ATTACKERS +1'}]});
+
+/* Focus exercises */
+add({kind:'drill',title:'Fast break 2 v 1',dur:4.6,fade:.07,
+ desc:'Two attackers break from halfway against one defender and the goalkeeper. Dribble only to escape; when the defender commits to you, pass.',
+ pl:[pl('g','',[[0,.6,0],[.62,.6,0],[.72,.6,.6],[.92,.6,.6],[1,.6,0]]),pl('a','1',[[0,19,-3],[.18,15.5,-3],[.45,11,-2.5],[.6,8,-1.5],[.92,8,-1.5],[1,19,-3]]),
+     pl('a','2',[[0,19,3],[.3,14,3],[.45,11,2.5],[.92,9,2.5],[1,19,3]]),pl('d','',[[0,13,0],[.18,13,-1.8],[.35,12,1.8],[.55,9.5,-.6],[.92,9.5,-.6],[1,13,0]])],
+ ball:[{t:0,p:1,dr:1},{t:.15,p:1},{t:.22,p:1},{t:.32,p:2},{t:.4,p:2},{t:.5,p:1},{t:.6,p:1},{t:.68,d:0,w:1.1},{t:.76,d:-.6,w:1.1},{t:.9,d:-.6,w:1.1},{t:.92,hide:true},{t:1,p:1}],
+ fx:[{type:'pop',t0:.02,t1:.16,at:1,text:'DRIBBLE TO ESCAPE'},{type:'pop',t0:.2,t1:.36,at:2,text:'DEFENDER COMMITS: PASS'},{type:'pop',t0:.7,t1:.9,p:[3,2],text:'GOAL!'}]});
+add({kind:'drill',title:'Find the gap 4 v 3',dur:5,fade:.06,
+ desc:'Defenders on the 6 m line step out on the ball carrier and go back. Attackers move the ball fast; the passer runs into the gap that opens.',
+ pl:[pl('g','',[[0,.6,0],[.62,.6,.4],[.76,.6,.2],[1,.6,0]]),pl('a','',[[0,10,-6.5],[1,10,-6.5]]),pl('a','',[[0,10,-2],[.3,10,-2],[.45,9,-1],[.58,7.6,1.6],[.92,7.6,1.6],[1,10,-2]]),
+     pl('a','',[[0,10,2.5],[1,10,2.5]]),pl('a','',[[0,10,6.5],[1,10,6.5]]),pl('d','',[[0,6.4,-4.5],[1,6.4,-4.5]]),
+     pl('d','',[[0,6.4,-1],[.12,6.4,-1],[.24,8.2,-1.8],[.36,8.2,-1.8],[.48,6.4,-1],[1,6.4,-1]]),pl('d','',[[0,6.4,3.5],[.36,6.4,3.5],[.46,8.2,2.8],[.7,8.2,2.8],[.85,6.4,3.5],[1,6.4,3.5]])],
+ ball:[{t:0,p:1},{t:.08,p:1},{t:.2,p:2},{t:.3,p:2},{t:.4,p:3},{t:.5,p:3},{t:.6,p:2},{t:.66,p:2},{t:.74,d:0,w:-1.1},{t:.8,d:-.6,w:-1.1},{t:.92,d:-.6,w:-1.1},{t:.94,hide:true},{t:1,p:1}],
+ fx:[{type:'pop',t0:.2,t1:.36,at:6,text:'STEP OUT'},{type:'pop',t0:.38,t1:.52,at:6,text:'BACK'},{type:'pop',t0:.48,t1:.64,at:2,text:'RUN INTO THE GAP'},{type:'pop',t0:.76,t1:.92,p:[3,-4],text:'GOAL!'}]});
+add({kind:'drill',title:'Shoot past a defender 2 v 1',dur:4.4,fade:.07,
+ desc:'One defender in front of the 9 m line steps on the ball carrier. The free attacker runs in and takes a jump shot to a corner.',
+ pl:[pl('g','',[[0,.6,0],[.4,.6,-.3],[.6,.6,.3],[1,.6,0]]),pl('a','1',[[0,11,-3],[.15,10,-2.5],[.9,10,-2.5],[1,11,-3]]),pl('a','2',[[0,11,3.5],[.3,11,3.5],[.5,8.4,2.4],[.9,8.4,2.4],[1,11,3.5]]),
+     pl('d','',[[0,8,0],[.12,8.8,-1.8],[.32,8.8,-1.8],[.5,7.8,1],[.9,7.8,1],[1,8,0]])],
+ ball:[{t:0,p:1},{t:.2,p:1},{t:.3,p:2},{t:.48,p:2},{t:.56,d:0,w:-1.1},{t:.64,d:-.6,w:-1.1},{t:.9,d:-.6,w:-1.1},{t:.92,hide:true},{t:1,p:1}],
+ fx:[{type:'pop',t0:.1,t1:.28,at:1,text:'DEFENDER ON THE BALL: PASS'},{type:'pop',t0:.36,t1:.52,at:2,text:'FREE: JUMP SHOT'},{type:'pop',t0:.58,t1:.86,p:[3,-4],text:'CORNER!'}]});
+add({kind:'drill',title:'Handball match',dur:5,fade:.06,
+ desc:'4 court players and a goalkeeper per team. Move the ball fast, use the width, and shoot from a free space.',
+ pl:[pl('g','',[[0,.6,0],[.55,.6,1.2],[.72,.7,1],[1,.6,0]]),pl('a','',[[0,9.5,-4],[1,9.5,-4]]),pl('a','',[[0,10,0],[1,10,0]]),pl('a','',[[0,9.5,4],[.3,9.5,4],[.42,8.5,3],[.55,9.5,4],[1,9.5,4]]),
+     pl('a','',[[0,3.5,8.5],[.45,3.5,8.5],[.6,4.5,5.8],[.9,4.5,5.8],[1,3.5,8.5]]),
+     pl('d','',[[0,6.4,-4],[1,6.4,-4]]),pl('d','',[[0,6.4,-1.3],[.2,6.4,-.5],[1,6.4,-1.3]]),pl('d','',[[0,6.4,1.4],[.3,6.4,2],[.45,8,2.8],[.6,6.6,2.4],[1,6.4,1.4]]),pl('d','',[[0,6.4,4.2],[.45,6.6,4.8],[.62,6.4,5.2],[1,6.4,4.2]])],
+ ball:[{t:0,p:1},{t:.1,p:1},{t:.2,p:2},{t:.26,p:2},{t:.36,p:3},{t:.46,p:3},{t:.56,p:4},{t:.62,p:4},{t:.7,d:0,w:-.9},{t:.76,d:-.6,w:-.9},{t:.92,d:-.6,w:-.9},{t:.94,hide:true},{t:1,p:1}],
+ fx:[{type:'pop',t0:.08,t1:.3,p:[13,0],text:'MOVE THE BALL FAST'},{type:'pop',t0:.54,t1:.7,at:4,text:'WING SHOT'},{type:'pop',t0:.74,t1:.92,p:[3,-4],text:'GOAL!'}]});
+/* Exercise bank: one animation per version. Keep the ball: square of cones, no goal */
+const SQ=[[9,-4.5],[17,-4.5],[9,4.5],[17,4.5]];
+add({kind:'drill',title:'Keep the ball 5 v 1',dur:5,fade:.06,cones:SQ,
+ desc:'Five attackers around the square, one defender inside. With one extra option, pass to the team-mate the defender cannot reach.',
+ pl:[pl('a','',[[0,17,-1.5],[1,17,-1.5]]),pl('a','',[[0,14,-4.5],[1,14,-4.5]]),pl('a','',[[0,9.5,-2.5],[1,9.5,-2.5]]),pl('a','',[[0,9.5,2.5],[1,9.5,2.5]]),pl('a','',[[0,14,4.5],[1,14,4.5]]),
+     pl('d','',[[0,13,0],[.2,13.8,-1.8],[.38,11.5,-1],[.54,11.4,1.2],[.7,13,2.2],[.86,15,.4],[1,13,0]])],
+ ball:[{t:0,p:0},{t:.06,p:0},{t:.14,p:1},{t:.22,p:1},{t:.3,p:2},{t:.38,p:2},{t:.46,p:3},{t:.54,p:3},{t:.62,p:4},{t:.7,p:4},{t:.78,p:0},{t:.9,p:0},{t:.94,hide:true},{t:1,p:0}],
+ fx:[{type:'pop',t0:.13,t1:.24,at:1,text:'1'},{type:'pop',t0:.29,t1:.4,at:2,text:'2'},{type:'pop',t0:.45,t1:.56,at:3,text:'3'},{type:'pop',t0:.61,t1:.72,at:4,text:'4'},{type:'pop',t0:.77,t1:.9,at:0,text:'5: KEEP GOING TO 10',col:'#7fe0b0'}]});
+add({kind:'drill',title:'Keep the ball 4 v 1',dur:5,fade:.06,cones:SQ,
+ desc:'One attacker on each side of the square, one defender inside. Pass away from the defender and move along your side to open a passing lane.',
+ pl:[pl('a','',[[0,17,0],[.56,17,0],[.62,17,1.2],[.74,17,1.2],[1,17,0]]),pl('a','',[[0,13,-4.5],[.08,13,-4.5],[.15,14.5,-4.5],[.3,14.5,-4.5],[.4,13,-4.5],[.72,13,-4.5],[.8,14.2,-4.5],[1,13,-4.5]]),
+     pl('a','',[[0,9,0],[.24,9,0],[.31,9,-1.3],[.44,9,-1.3],[.5,9,0],[1,9,0]]),pl('a','',[[0,13,4.5],[.4,13,4.5],[.47,11.5,4.5],[.6,11.5,4.5],[.66,13,4.5],[1,13,4.5]]),
+     pl('d','',[[0,13,0],[.1,14.6,-.8],[.2,14,-2.4],[.34,11.6,-1.2],[.5,11.6,2.2],[.66,15,1],[.82,14,-2.2],[.94,13,0],[1,13,0]])],
+ ball:[{t:0,p:0},{t:.08,p:0},{t:.16,p:1},{t:.24,p:1},{t:.32,p:2},{t:.4,p:2},{t:.48,p:3},{t:.56,p:3},{t:.64,p:0},{t:.72,p:0},{t:.8,p:1},{t:.92,p:1},{t:.94,hide:true},{t:1,p:0}],
+ fx:[{type:'pop',t0:.02,t1:.14,p:[13,-7.5],text:'PASS AWAY FROM THE DEFENDER'},{type:'pop',t0:.15,t1:.26,at:1,text:'1'},{type:'pop',t0:.31,t1:.42,at:2,text:'2'},{type:'pop',t0:.47,t1:.58,at:3,text:'3'},{type:'pop',t0:.63,t1:.74,at:0,text:'4'},{type:'pop',t0:.79,t1:.92,at:1,text:'5: KEEP GOING TO 10',col:'#7fe0b0'}]});
+add({kind:'drill',title:'Keep the ball 4 v 2',dur:5,fade:.06,cones:SQ,
+ desc:'Two defenders: one presses the ball, one cuts the next lane. Move along your side, and pass through the middle when the defenders leave a gap.',
+ pl:[pl('a','',[[0,17,0],[.46,17,0],[.52,16.4,.4],[.66,16.4,.4],[.74,17,0],[1,17,0]]),pl('a','',[[0,13,-4.5],[.08,13,-4.5],[.14,14.6,-4.5],[.3,14.6,-4.5],[.38,13,-4.5],[1,13,-4.5]]),
+     pl('a','',[[0,9,0],[.26,9,0],[.33,9,-1.6],[.46,9,-1.6],[.54,9,0],[1,9,0]]),pl('a','',[[0,13,4.5],[.6,13,4.5],[.68,14.8,4.5],[.9,14.8,4.5],[1,13,4.5]]),
+     pl('d','',[[0,14.5,-.5],[.1,15.2,-1.6],[.22,13.6,-3],[.38,10.6,-2],[.5,10.8,-1.2],[.66,15.2,-.4],[.8,14.6,2.4],[.94,14,0],[1,14.5,-.5]]),
+     pl('d','',[[0,11.5,.5],[.14,12,-1.8],[.3,10.8,-1.2],[.46,12,-2.6],[.6,12.6,-1.4],[.76,13.6,2],[.94,12,.5],[1,11.5,.5]])],
+ ball:[{t:0,p:0},{t:.08,p:0},{t:.16,p:1},{t:.26,p:1},{t:.34,p:2},{t:.44,p:2},{t:.54,p:0},{t:.62,p:0},{t:.72,p:3},{t:.9,p:3},{t:.94,hide:true},{t:1,p:0}],
+ fx:[{type:'pop',t0:.02,t1:.15,p:[13,-7.5],text:'2 DEFENDERS: MOVE TO OPEN A LANE'},{type:'pop',t0:.4,t1:.56,at:2,text:'GAP IN THE MIDDLE: PASS'},{type:'pop',t0:.72,t1:.9,at:3,text:'4 PASSES'}]});
+/* Captain ball: score by passing to your captain (C) in the goal area */
+add({kind:'drill',title:'Captain ball 3 v 2',dur:5,fade:.06,
+ desc:'Pass to your captain in the goal area to score 1 point. With nobody on the captain, the team only has to beat 2 defenders: move into the free space.',
+ pl:[pl('c','',[[0,3,0],[.4,3,0],[.56,3,2.6],[.9,3,2.6],[1,3,0]]),pl('a','',[[0,11,-4.5],[.12,10,-4],[.9,10,-4],[1,11,-4.5]]),pl('a','',[[0,12,.5],[.24,12,.5],[.3,11,0],[.9,11,0],[1,12,.5]]),
+     pl('a','',[[0,11,5],[.3,11,5],[.44,8.5,4.2],[.9,8.5,4.2],[1,11,5]]),pl('d','',[[0,8,-2],[.16,8.6,-3.4],[.3,8.6,-3.4],[.4,8,-1.4],[.9,8,-1],[1,8,-2]]),pl('d','',[[0,8,2],[.35,8.4,1.4],[.5,7.4,1.8],[.9,7.4,1.8],[1,8,2]])],
+ ball:[{t:0,p:2},{t:.08,p:2},{t:.16,p:1},{t:.24,p:1},{t:.32,p:2},{t:.38,p:2},{t:.46,p:3},{t:.54,p:3},{t:.62,p:0},{t:.88,p:0},{t:.92,hide:true},{t:1,p:2}],
+ fx:[{type:'pop',t0:.3,t1:.46,at:3,text:'MOVE TO A FREE SPACE'},{type:'pop',t0:.62,t1:.86,at:0,text:'CAPTAIN CATCHES: 1 POINT',col:'#7fe0b0'}]});
+add({kind:'drill',title:'Captain ball 3 v 3',dur:5,fade:.06,
+ desc:'One defender guards the captain from outside the goal area. The captain moves away from that defender, and the team switches the ball to the free side.',
+ pl:[pl('c','',[[0,3,1],[.2,3,1.5],[.32,3,1.5],[.5,3,-2.8],[.9,3,-2.8],[1,3,1]]),pl('a','',[[0,11,-4.5],[.4,11,-4.5],[.48,9.4,-4],[.9,9.4,-4],[1,11,-4.5]]),pl('a','',[[0,12,.5],[1,12,.5]]),
+     pl('a','',[[0,11,5],[.1,10,4.6],[.9,10,4.6],[1,11,5]]),pl('d','',[[0,8,-2.5],[.44,8,-2.5],[.56,8.4,-3],[.9,8.4,-3],[1,8,-2.5]]),pl('d','',[[0,8,2.5],[.16,8.6,3.6],[.3,8.6,3.6],[.4,8,2],[1,8,2.5]]),
+     pl('d','',[[0,6.6,1],[.2,6.6,2],[.34,6.6,2],[.56,6.6,-.8],[.9,6.6,-1.2],[1,6.6,1]])],
+ ball:[{t:0,p:2},{t:.08,p:2},{t:.16,p:3},{t:.26,p:3},{t:.34,p:2},{t:.4,p:2},{t:.48,p:1},{t:.56,p:1},{t:.64,p:0},{t:.88,p:0},{t:.92,hide:true},{t:1,p:2}],
+ fx:[{type:'pop',t0:.3,t1:.48,at:0,text:'CAPTAIN MOVES AWAY FROM THE DEFENDER'},{type:'pop',t0:.64,t1:.88,at:0,text:'CAPTAIN CATCHES: 1 POINT',col:'#7fe0b0'}]});
+add({kind:'drill',title:'Captain ball 4 v 4',dur:5.6,fade:.06,
+ desc:'4 v 4 with a wing player. A pass to the wing pulls the defence wide; the captain moves into the gap on the other side and the ball goes back across.',
+ pl:[pl('c','',[[0,3,1.5],[.24,3,2.4],[.3,3,2.4],[.5,3,-2.6],[.92,3,-2.6],[1,3,1.5]]),pl('a','',[[0,10.5,-5.5],[.42,10.5,-5.5],[.5,9.2,-4.6],[.92,9.2,-4.6],[1,10.5,-5.5]]),
+     pl('a','',[[0,12,-1],[.3,12,-1],[.38,11,-.5],[.92,11,-.5],[1,12,-1]]),pl('a','',[[0,11,3],[1,11,3]]),pl('a','',[[0,5,8.4],[.08,5,8.4],[.16,4.4,7.6],[.92,4.4,7.6],[1,5,8.4]]),
+     pl('d','',[[0,8,-3.8],[.5,8,-3.8],[.6,9,-3],[.92,9,-3],[1,8,-3.8]]),pl('d','',[[0,8.4,-.8],[.4,8.6,-.6],[.52,8.2,-1.6],[1,8.4,-.8]]),pl('d','',[[0,8,2.8],[.2,7.2,5],[.36,7.2,5],[.46,8,3],[1,8,2.8]]),
+     pl('d','',[[0,6.6,1.5],[.26,6.6,3],[.42,6.6,3],[.62,6.6,-.6],[.92,6.6,-1.2],[1,6.6,1.5]])],
+ ball:[{t:0,p:2},{t:.08,p:2},{t:.18,p:4},{t:.3,p:4},{t:.38,p:2},{t:.44,p:2},{t:.52,p:1},{t:.58,p:1},{t:.68,p:0},{t:.9,p:0},{t:.93,hide:true},{t:1,p:2}],
+ fx:[{type:'pop',t0:.16,t1:.32,at:4,text:'WIDTH PULLS THE DEFENCE'},{type:'pop',t0:.38,t1:.54,at:0,text:'CAPTAIN MOVES INTO THE GAP'},{type:'pop',t0:.68,t1:.9,at:0,text:'CAPTAIN CATCHES: 1 POINT',col:'#7fe0b0'}]});
+/* Feint and shoot */
+const GKF=[[0,.6,0],[.4,.6,.3],[.56,.6,.5],[.9,.6,.4],[1,.6,0]];
+add({kind:'drill',title:'Feint and shoot past passive arms',dur:4.4,fade:.07,
+ desc:'The defender only lifts the arms. Feint one way, go the other way with your last steps, and take a jump shot to the far corner.',
+ pl:[pl('g','',GKF),pl('a','',[[0,11,-1],[.12,10.2,-1.4],[.24,9.6,-2.4],[.36,9.2,-.2],[.44,8.8,.4],[.9,8.8,.4],[1,11,-1]]),pl('d','',[[0,8,-1],[.22,8,-1.6],[.9,8,-1.6],[1,8,-1]])],
+ ball:[{t:0,p:1},{t:.46,p:1},{t:.54,d:0,w:-1.1},{t:.6,d:-.6,w:-1.1},{t:.88,d:-.6,w:-1.1},{t:.9,hide:true},{t:1,p:1}],
+ fx:[{type:'pop',t0:.12,t1:.28,at:1,text:'FEINT LEFT'},{type:'pop',t0:.32,t1:.48,at:1,text:'GO RIGHT: JUMP SHOT'},{type:'pop',t0:.58,t1:.84,p:[3,-4],text:'CORNER!'}]});
+add({kind:'drill',title:'Feint and shoot 1 v 1',dur:4.4,fade:.07,
+ desc:'The defender steps out and follows you. Make the feint big so the defender commits, then change direction and shoot before the defender recovers.',
+ pl:[pl('g','',GKF),pl('a','',[[0,11,-1],[.12,10.2,-1.6],[.24,9.8,-2.6],[.36,9,0],[.44,8.6,.8],[.9,8.6,.8],[1,11,-1]]),
+     pl('d','',[[0,8,-1],[.1,8.4,-1.2],[.26,8.4,-2.6],[.4,8.4,-1.6],[.5,8.2,-.4],[.9,8.2,-.4],[1,8,-1]])],
+ ball:[{t:0,p:1},{t:.46,p:1},{t:.54,d:0,w:-1.1},{t:.6,d:-.6,w:-1.1},{t:.88,d:-.6,w:-1.1},{t:.9,hide:true},{t:1,p:1}],
+ fx:[{type:'pop',t0:.12,t1:.28,at:2,text:'FEINT: THE DEFENDER BITES'},{type:'pop',t0:.32,t1:.48,at:1,text:'OTHER WAY: SHOOT'},{type:'pop',t0:.58,t1:.84,p:[3,-4],text:'GOAL!'}]});
+add({kind:'drill',title:'Feint or pass to the pivot 2 v 2',dur:4.6,fade:.07,
+ desc:'A pivot (P) stands on the 6 m line between the defenders. If the second defender helps on the back player, pass to the pivot, who turns and shoots.',
+ pl:[pl('g','',GKF),pl('a','',[[0,11,-1],[.12,10.2,-1.6],[.22,9.8,-2.4],[.34,9.2,-.4],[.42,9,0],[.9,9,0],[1,11,-1]]),pl('a','P',[[0,7,1.2],[.36,7,1.2],[.46,6.6,1.9],[.9,6.6,1.9],[1,7,1.2]]),
+     pl('d','',[[0,8,-1],[.12,8.6,-1.4],[.24,8.8,-2.4],[.36,8.4,-1],[.9,8.4,-1],[1,8,-1]]),pl('d','',[[0,6.2,2.8],[.3,6.4,2.6],[.4,7.6,.4],[.9,7.6,.2],[1,6.2,2.8]])],
+ ball:[{t:0,p:1},{t:.38,p:1},{t:.44,p:2},{t:.5,p:2},{t:.58,d:0,w:-1.1},{t:.64,d:-.6,w:-1.1},{t:.9,d:-.6,w:-1.1},{t:.92,hide:true},{t:1,p:1}],
+ fx:[{type:'pop',t0:.1,t1:.24,at:1,text:'FEINT'},{type:'pop',t0:.3,t1:.44,at:4,text:'HELP DEFENCE: PASS TO THE PIVOT'},{type:'pop',t0:.46,t1:.6,at:2,text:'PIVOT TURNS AND SHOOTS'},{type:'pop',t0:.64,t1:.88,p:[3,-4],text:'GOAL!'}]});
+const scene=t=>S.find(x=>x.title===t);
+
+/* Dribbling drills, one per warm-up level. dribSeq: n bounces from x0, dx per bounce, st seconds-fraction per bounce; hand R, L or RL (alternate) */
+function dribSeq(x0,dx,t0,st,n,hand,o){const k=[],b=[],dd=(o&&o.dd)||1;let x=x0;
+  for(let i=0;i<n;i++){const t=t0+i*st,h=hand==='RL'?(i%2?'L':'R'):hand,R=h==='R';
+    k.push(K(t,R?'drA':'drAL',Object.assign({x},o||{})));b.push({t,f:0,at:R?'hand':'hand2',atT:t,dy:12});
+    k.push(K(t+st/2,R?'drB':'drBL',Object.assign({x:x+dx/2},o||{})));b.push({t:t+st/2,x:x+dx/2+18*dd,y:199});x+=dx;}
+  return {k,b,x};}
+const dribScene=(o,segs,end)=>{const k=[],b=[];segs.forEach(g=>{k.push(...g.k);b.push(...g.b);});
+  k.push(...end.k);b.push(...end.b);return add(Object.assign({kind:'drill',figs:[{keys:k}],ball:b},o));};
+dribScene({title:'Dribble: right, left, alternate',dur:6,fade:.04,desc:'Right hand on the way out, left hand coming back while moving backward, then alternate right and left. Ball at hip height, eyes up.',
+  fx:[{type:'pop',t0:.02,t1:.29,x:130,y:30,text:'RIGHT HAND, FORWARD'},{type:'pop',t0:.33,t1:.6,x:130,y:30,text:'LEFT HAND, BACKWARD'},{type:'pop',t0:.65,t1:.92,x:170,y:30,text:'ALTERNATE RIGHT AND LEFT'}]},
+  [dribSeq(50,30,0,.075,4,'R'),dribSeq(170,-20,.32,.075,4,'L'),dribSeq(90,32,.64,.075,4,'RL')],
+  {k:[K(.97,'hold',{x:218}),K(1,'drA',{x:50})],b:[{t:.97,f:0,at:'top',atT:.97},{t:.975,hide:true},{t:1,f:0,at:'hand',atT:0,dy:12}]});
+dribScene({title:'Dribble: a move in the middle',dur:5.5,fade:.05,desc:'Dribble to the cone, change hand, stop on 2 feet, then restart with the other hand. Remember: after a stop you may not dribble again, so in the game pass next.',
+  props:[{type:'cone',x:205}],
+  fx:[{type:'pop',t0:.3,t1:.46,x:180,y:30,text:'CHANGE OF HAND'},{type:'pop',t0:.49,t1:.63,x:222,y:30,text:'STOP ON 2 FEET'},{type:'pop',t0:.64,t1:.8,x:280,y:30,text:'RESTART (DRILL ONLY)'}]},
+  [dribSeq(40,30,0,.08,4,'R'),dribSeq(160,30,.32,.08,2,'L'),{k:[K(.5,'hold',{x:222}),K(.62,'hold',{x:222})],b:[{t:.5,f:0,at:'top',atT:.5},{t:.62,f:0,at:'top',atT:.62}]},dribSeq(222,30,.64,.08,4,'L')],
+  {k:[K(1,'drA',{x:40})],b:[{t:.97,hide:true},{t:1,f:0,at:'hand',atT:0,dy:12}]});
+dribScene({title:'Dribble: half turn every 3',dur:6,fade:.04,desc:'Three dribbles, then turn half a turn without stopping the dribble, so your body is between the ball and an imaginary defender. Three more, turn back.',
+  fx:[{type:'pop',t0:.2,t1:.32,x:120,y:30,text:'HALF TURN'},{type:'pop',t0:.32,t1:.48,x:160,y:30,text:'BODY PROTECTS THE BALL'},{type:'pop',t0:.44,t1:.56,x:190,y:30,text:'HALF TURN'},{type:'pop',t0:.68,t1:.8,x:270,y:30,text:'HALF TURN'}]},
+  [dribSeq(40,26,0,.08,3,'R'),dribSeq(118,22,.24,.08,3,'R',{dd:-1}),dribSeq(184,26,.48,.08,3,'R'),dribSeq(262,22,.72,.08,3,'R',{dd:-1})],
+  {k:[K(1,'drA',{x:40})],b:[{t:.97,hide:true},{t:1,f:0,at:'hand',atT:0,dy:12}]});
+add({kind:'drill',title:'Dribble with 2 balls',dur:3,fade:.12,desc:'One ball in each hand, dribbling right and left in turn while you walk forward. Eyes up.',
+  figs:[{keys:[...Array.from({length:9},(_,i)=>K(i*.1,i%2?'dr2B':'dr2A',{x:50+i*30})),K(1,'dr2A',{x:50})]}],
+  balls:[[...Array.from({length:9},(_,i)=>i%2?{t:i*.1,x:68+i*30,y:199}:{t:i*.1,f:0,at:'hand',atT:i*.1,dy:12}),{t:.85,hide:true},{t:1,f:0,at:'hand',atT:0,dy:12}],
+         [...Array.from({length:9},(_,i)=>i%2?{t:i*.1,f:0,at:'hand2',atT:i*.1,dy:12}:{t:i*.1,x:68+i*30,y:199}),{t:.85,hide:true},{t:1,x:68,y:199}]],
+  fx:[{type:'pop',t0:.04,t1:.44,x:200,y:30,text:'RIGHT, LEFT, RIGHT, LEFT'},{type:'pop',t0:.48,t1:.82,x:200,y:30,text:'EYES UP'}]});
+add({kind:'drill',title:'Dribble past a defender',dur:5,fade:.07,desc:'Top view. Dribble across the width of the court, from one side line to the other. Your partner defends the middle: fake one way, go the other and reach the far line still dribbling.',
+  cones:[[11,0],[13,0],[15,0]],
+  pl:[pl('a','',[[0,13,-9.4],[.3,13,-2.4],[.4,12,-1.6],[.5,14.4,-1],[.62,14.6,2],[.88,13.4,9.4],[1,13,-9.4]]),pl('d','',[[0,13,0],[.3,13,-.8],[.4,12.6,-.9],[.5,13.2,-.2],[.62,13.6,.6],[1,13,0]])],
+  ball:[{t:0,p:0,dr:1},{t:.88,p:0},{t:.9,hide:true},{t:1,p:0}],
+  fx:[{type:'pop',t0:0,t1:.18,at:1,text:'PARTNER DEFENDS THE MIDDLE'},{type:'pop',t0:.2,t1:.36,at:0,text:'SIDE LINE TO SIDE LINE'},{type:'pop',t0:.38,t1:.5,at:0,text:'FAKE ONE WAY'},{type:'pop',t0:.5,t1:.64,at:0,text:'GO THE OTHER WAY'},{type:'pop',t0:.74,t1:.9,at:0,text:'OTHER LINE!',col:'#7fe0b0'}]});
+add({kind:'drill',title:'Keeper v shooters: 10 shots',dur:5.5,fade:.06,desc:'Shooters queue at the 9 m line and shoot one after the other. The goalkeeper stays for 10 shots, then rotates. The keeper counts saves, each shooter counts goals.',
+  pl:[pl('g','',[[0,.6,0],[.28,.6,.2],[.34,.6,-.4],[.66,.6,.2],[.72,.6,.5],[1,.6,0]]),pl('a','1',[[0,11,-2],[.1,11,-2],[.25,8.2,-1],[.32,8.2,-1],[.5,13.8,-4.8],[1,13.8,-4.8]]),
+      pl('a','2',[[0,12.4,-3.4],[.3,11,-2],[.52,11,-2],[.64,8.2,.5],[.9,8.2,.5],[1,12.4,-3.4]]),pl('a','3',[[0,13.8,-4.8],[.3,12.4,-3.4],[1,12.4,-3.4]])],
+  balls:[[{t:0,p:1},{t:.25,p:1},{t:.32,d:0,w:1.1},{t:.36,d:-.6,w:1.1},{t:.48,d:-.6,w:1.1},{t:.5,hide:true},{t:1,p:1}],
+         [{t:0,p:2},{t:.64,p:2},{t:.72,p:0},{t:.76,d:2,w:2.5},{t:.9,d:2,w:2.5},{t:.92,hide:true},{t:1,p:2}]],
+  fx:[{type:'pop',t0:0,t1:.22,p:[5,-7],text:'KEEPER STAYS FOR 10 SHOTS'},{type:'pop',t0:.34,t1:.5,p:[4,5],text:'GOAL: SHOOTER +1'},{type:'pop',t0:.72,t1:.9,p:[4,5],text:'SAVE: KEEPER +1',col:'#7fe0b0'}]});
+/* Focus exercise versions: Easier and Harder (Core scenes are above) */
+add({kind:'drill',title:'Fast break 3 v 1',dur:4.6,fade:.07,desc:'Three attackers against one defender and the goalkeeper. Dribble at the defender, then pass to a free team-mate.',
+  pl:[pl('g','',[[0,.6,0],[.62,.6,0],[.72,.6,.5],[1,.6,0]]),pl('a','1',[[0,19,-4],[.3,14,-4],[.5,10.5,-3.5],[.9,9.5,-3],[1,19,-4]]),pl('a','2',[[0,19,0],[.18,15.5,0],[.3,14.5,0],[.6,10.5,.5],[.9,10.5,.5],[1,19,0]]),
+      pl('a','3',[[0,19,4],[.3,14,4],[.5,10,3.5],[.6,8.2,2.6],[.9,8.2,2.6],[1,19,4]]),pl('d','',[[0,13,0],[.2,13.2,-.2],[.35,12.2,-2.5],[.6,11,.5],[.9,11,.5],[1,13,0]])],
+  ball:[{t:0,p:2,dr:1},{t:.18,p:2},{t:.22,p:2},{t:.3,p:1},{t:.4,p:1},{t:.5,p:3},{t:.6,p:3},{t:.68,d:0,w:-1.1},{t:.74,d:-.6,w:-1.1},{t:.9,d:-.6,w:-1.1},{t:.92,hide:true},{t:1,p:2}],
+  fx:[{type:'pop',t0:.02,t1:.18,at:2,text:'DRIBBLE AT THE DEFENDER'},{type:'pop',t0:.24,t1:.38,at:1,text:'PASS'},{type:'pop',t0:.5,t1:.62,at:3,text:'FREE PLAYER SHOOTS'},{type:'pop',t0:.7,t1:.9,p:[3,-4],text:'GOAL!'}]});
+add({kind:'drill',title:'Fast break 2 v 2',dur:4.6,fade:.07,desc:'Two attackers break against one defender, and a second defender sprints back from halfway. Finish fast before the second defender arrives.',
+  pl:[pl('g','',[[0,.6,0],[.62,.6,0],[.72,.6,.6],[1,.6,0]]),pl('a','1',[[0,19,-3],[.18,15.5,-3],[.45,11,-2.5],[.6,8.4,-1.5],[.9,8.4,-1.5],[1,19,-3]]),pl('a','2',[[0,19,3],[.3,14,3],[.45,11,2.5],[.9,9,2.5],[1,19,3]]),
+      pl('d','',[[0,13,0],[.18,13,-1.8],[.35,12,1.8],[.55,9.6,-.4],[.9,9.6,-.4],[1,13,0]]),pl('d','',[[0,21,1],[.3,15,1.5],[.5,10.5,2.2],[.6,9.4,1.8],[.9,9.4,1.8],[1,21,1]])],
+  ball:[{t:0,p:1,dr:1},{t:.15,p:1},{t:.22,p:1},{t:.32,p:2},{t:.4,p:2},{t:.5,p:1},{t:.6,p:1},{t:.68,d:0,w:1.1},{t:.76,d:-.6,w:1.1},{t:.9,d:-.6,w:1.1},{t:.92,hide:true},{t:1,p:1}],
+  fx:[{type:'pop',t0:.05,t1:.3,at:4,text:'2ND DEFENDER SPRINTS BACK'},{type:'pop',t0:.48,t1:.64,at:1,text:'FINISH FAST'},{type:'pop',t0:.7,t1:.9,p:[3,-4],text:'GOAL!'}]});
+add({kind:'drill',title:'Find the gap 4 v 2',dur:5,fade:.06,desc:'Only two defenders on the 6 m line, so the gaps are big. Move the ball fast and run into the gap when a defender steps out.',
+  pl:[pl('g','',[[0,.6,0],[.62,.6,.4],[.76,.6,.2],[1,.6,0]]),pl('a','',[[0,10,-6.5],[1,10,-6.5]]),pl('a','',[[0,10,-2],[.3,10,-2],[.45,9,-1],[.58,7.6,.3],[.92,7.6,.3],[1,10,-2]]),pl('a','',[[0,10,2.5],[1,10,2.5]]),pl('a','',[[0,10,6.5],[1,10,6.5]]),
+      pl('d','',[[0,6.4,-2.5],[.12,6.4,-2.5],[.24,8.2,-2],[.36,8.2,-2],[.48,6.4,-2.5],[1,6.4,-2.5]]),pl('d','',[[0,6.4,2.5],[.36,6.4,2.5],[.46,8.2,2.6],[.7,8.2,2.6],[.85,6.4,2.5],[1,6.4,2.5]])],
+  ball:[{t:0,p:1},{t:.08,p:1},{t:.2,p:2},{t:.3,p:2},{t:.4,p:3},{t:.5,p:3},{t:.6,p:2},{t:.66,p:2},{t:.74,d:0,w:-1.1},{t:.8,d:-.6,w:-1.1},{t:.92,d:-.6,w:-1.1},{t:.94,hide:true},{t:1,p:1}],
+  fx:[{type:'pop',t0:.02,t1:.2,p:[12.5,-8],text:'2 DEFENDERS: BIG GAPS'},{type:'pop',t0:.48,t1:.64,at:2,text:'RUN INTO THE GAP'},{type:'pop',t0:.76,t1:.92,p:[3,-4],text:'GOAL!'}]});
+add({kind:'drill',title:'Find the gap 5 v 4',dur:5,fade:.06,desc:'Five attackers with a wing player against four defenders. Defenders talk and cover the gap next to them; attackers move the ball to the free wing.',
+  pl:[pl('g','',[[0,.6,0],[.45,.6,.8],[.62,.7,1.2],[1,.6,0]]),pl('a','',[[0,3.5,-8.5],[1,3.5,-8.5]]),pl('a','',[[0,9.5,-5],[1,9.5,-5]]),pl('a','',[[0,10,0],[1,10,0]]),pl('a','',[[0,9.5,4.6],[.3,9.5,4.6],[.38,8.8,4.2],[1,9.5,4.6]]),
+      pl('a','',[[0,3.2,8.8],[.4,3.2,8.8],[.56,4.6,6.2],[.9,4.6,6.2],[1,3.2,8.8]]),pl('d','',[[0,6.4,-5],[1,6.4,-5]]),pl('d','',[[0,6.4,-1.7],[.15,6.6,-1],[1,6.4,-1.7]]),
+      pl('d','',[[0,6.4,1.7],[.3,6.4,2.4],[.5,6.5,3],[1,6.4,1.7]]),pl('d','',[[0,6.4,5],[.26,6.4,5],[.36,8.1,4.6],[.52,7,5.4],[.62,6.4,6],[1,6.4,5]])],
+  ball:[{t:0,p:2},{t:.1,p:2},{t:.2,p:3},{t:.26,p:3},{t:.36,p:4},{t:.42,p:4},{t:.52,p:5},{t:.58,p:5},{t:.66,d:0,w:-.9},{t:.72,d:-.6,w:-.9},{t:.9,d:-.6,w:-.9},{t:.92,hide:true},{t:1,p:2}],
+  fx:[{type:'pop',t0:.32,t1:.44,at:9,text:'STEP OUT'},{type:'pop',t0:.4,t1:.54,at:8,text:'TALK: COVER THE GAP'},{type:'pop',t0:.54,t1:.66,at:5,text:'WING SHOT'},{type:'pop',t0:.7,t1:.9,p:[3,-4],text:'GOAL!'}]});
+add({kind:'drill',title:'Shoot past passive arms 1 v 1',dur:4,fade:.08,desc:'The defender only lifts the arms and does not move. Run in, jump and shoot past the arms into a corner.',
+  pl:[pl('g','',[[0,.6,0],[.4,.6,.3],[.55,.6,-.2],[1,.6,0]]),pl('a','',[[0,12,2.5],[.3,9.4,2.3],[.4,8.9,2.2],[.9,8.9,2.2],[1,12,2.5]]),pl('d','',[[0,7.8,.6],[1,7.8,.6]])],
+  ball:[{t:0,p:1},{t:.4,p:1},{t:.48,d:0,w:-1.1},{t:.54,d:-.6,w:-1.1},{t:.88,d:-.6,w:-1.1},{t:.9,hide:true},{t:1,p:1}],
+  fx:[{type:'pop',t0:.02,t1:.26,at:2,text:'DEFENDER: ARMS UP ONLY'},{type:'pop',t0:.3,t1:.48,at:1,text:'JUMP SHOT INTO A CORNER'},{type:'pop',t0:.56,t1:.84,p:[3,-4],text:'GOAL!'}]});
+add({kind:'drill',title:'Shoot 3 v 2 with a wing',dur:4.6,fade:.07,desc:'Two back players and a wing against two defenders and the goalkeeper. When a defender steps on the ball, pass wide; shoot from the wing or the 9 m line.',
+  pl:[pl('g','',[[0,.6,0],[.45,.6,.9],[.62,.7,1.2],[1,.6,0]]),pl('a','',[[0,10.5,-2.5],[1,10.5,-2.5]]),pl('a','',[[0,10.5,2.6],[.3,10,2.6],[1,10.5,2.6]]),pl('a','',[[0,3.2,8.8],[.36,3.2,8.8],[.52,4.6,6.2],[.9,4.6,6.2],[1,3.2,8.8]]),
+      pl('d','',[[0,8,-1.5],[.15,8.6,-2],[.3,8,0],[1,8,-1.5]]),pl('d','',[[0,7.6,2],[.22,7.6,2],[.34,8.8,2.6],[.5,7.4,4.5],[.62,6.8,5.4],[1,7.6,2]])],
+  ball:[{t:0,p:1},{t:.14,p:1},{t:.24,p:2},{t:.38,p:2},{t:.48,p:3},{t:.56,p:3},{t:.64,d:0,w:-.9},{t:.7,d:-.6,w:-.9},{t:.9,d:-.6,w:-.9},{t:.92,hide:true},{t:1,p:1}],
+  fx:[{type:'pop',t0:.26,t1:.4,at:2,text:'DEFENDER ON THE BALL: PASS WIDE'},{type:'pop',t0:.5,t1:.62,at:3,text:'WING SHOT'},{type:'pop',t0:.66,t1:.88,p:[3,-4],text:'GOAL!'}]});
+/* Passing drills, one per warm-up level */
+add({kind:'drill',title:'Wall pass to the marks',dur:4,
+ desc:'Shoulder pass to the wall, aiming at a sticker mark, catch the rebound with W hands. Change mark each pass.',
+ props:[{type:'wall',x:320,marks:[96,132]},{type:'dist',x1:110,x2:320,text:'4 m'}],
+ figs:[{x:110,keys:[K(0,'hold'),K(.08,'passBack'),K(.14,'passRel'),K(.2,'passFol'),K(.28,'recv'),K(.38,'catch'),K(.46,'hold'),K(.54,'passBack'),K(.6,'passRel'),K(.66,'passFol'),K(.74,'recv'),K(.84,'catch'),K(.92,'hold'),K(1,'hold')]}],
+ ball:[{t:0,f:0,at:'top'},{t:.08,f:0,at:'hand',atT:.08},{t:.14,f:0,at:'hand',atT:.14},{t:.24,x:312,y:96},{t:.38,f:0,at:'top',atT:.38,h:6},{t:.46,f:0,at:'top',atT:.46},{t:.54,f:0,at:'hand',atT:.54},{t:.6,f:0,at:'hand',atT:.6},{t:.7,x:312,y:132},{t:.84,f:0,at:'top',atT:.84,h:6},{t:1,f:0,at:'top',atT:1}],
+ fx:[{type:'pop',t0:.22,t1:.36,x:290,y:70,text:'HIT THE MARK'},{type:'pop',t0:.68,t1:.82,x:290,y:106,text:'HIT THE MARK'},{type:'pop',t0:.36,t1:.5,x:110,y:40,text:'W HANDS'}]});
+add({kind:'drill',title:'Partner passing',dur:3,fade:.08,
+ desc:'Partners 4 m apart. Shoulder pass to the chest, catch with W hands, pass straight back.',
+ props:[{type:'dist',x1:100,x2:300,text:'4 m'}],
+ figs:[{x:100,keys:[K(0,'hold'),K(.16,'passBack'),K(.24,'passRel'),K(.32,'passFol'),K(.5,'recv'),K(.74,'catch'),K(.86,'hold'),K(1,'hold')]},
+       {x:300,dir:-1,keys:[K(0,'recv'),K(.36,'catch'),K(.44,'hold'),K(.5,'passBack'),K(.58,'passRel'),K(.64,'passFol'),K(.8,'recv'),K(1,'recv')]}],
+ ball:[{t:0,f:0,at:'top'},{t:.16,f:0,at:'hand',atT:.16},{t:.23,f:0,at:'hand',atT:.23},{t:.37,f:1,at:'top',atT:.37,h:6},{t:.47,f:1,at:'top',atT:.47},{t:.5,f:1,at:'hand',atT:.5},{t:.57,f:1,at:'hand',atT:.57},{t:.74,f:0,at:'top',atT:.74,h:6},{t:1,f:0,at:'top',atT:1}],
+ fx:[{type:'pop',t0:.34,t1:.5,x:300,y:40,text:'W HANDS'},{type:'pop',t0:.72,t1:.9,x:100,y:40,text:'W HANDS'}]});
+add({kind:'drill',title:'Two-ball passes',dur:4,
+ desc:'Each partner holds a ball. Pass at the same time: one shoulder pass in the air, one bounce pass, so the balls never meet. Catch, then go again.',
+ props:[{type:'dist',x1:100,x2:300,text:'4 m'}],
+ figs:[{x:100,keys:[K(0,'hold'),K(.12,'passBack'),K(.2,'passRel'),K(.28,'passFol'),K(.36,'recv'),K(.44,'catch'),K(.52,'hold'),K(.62,'passBack'),K(.7,'passRel'),K(.78,'passFol'),K(.86,'recv'),K(.94,'catch'),K(1,'hold')]},
+       {x:300,dir:-1,keys:[K(0,'hold'),K(.12,'bpBack'),K(.2,'bpRel'),K(.3,'bpRel'),K(.36,'recv'),K(.44,'catch'),K(.52,'hold'),K(.62,'bpBack'),K(.7,'bpRel'),K(.8,'bpRel'),K(.86,'recv'),K(.94,'catch'),K(1,'hold')]}],
+ balls:[[{t:0,f:0,at:'top'},{t:.12,f:0,at:'hand',atT:.12},{t:.19,f:0,at:'hand',atT:.19},{t:.44,f:1,at:'top',atT:.44,h:14},{t:.52,f:1,at:'top',atT:.52},{t:.62,f:1,at:'hand',atT:.62},{t:.69,f:1,at:'hand',atT:.69},{t:.8,x:170,y:199},{t:.94,f:0,at:'top',atT:.94},{t:1,f:0,at:'top',atT:1}],
+        [{t:0,f:1,at:'top'},{t:.12,f:1,at:'hand',atT:.12},{t:.19,f:1,at:'hand',atT:.19},{t:.3,x:170,y:199},{t:.44,f:0,at:'top',atT:.44},{t:.52,f:0,at:'top',atT:.52},{t:.62,f:0,at:'hand',atT:.62},{t:.69,f:0,at:'hand',atT:.69},{t:.94,f:1,at:'top',atT:.94,h:14},{t:1,f:1,at:'top',atT:1}]],
+ fx:[{type:'pop',t0:.1,t1:.4,x:200,y:28,text:'SAME TIME: 1 IN THE AIR, 1 BOUNCE'},{type:'pop',t0:.42,t1:.56,x:200,y:28,text:'W HANDS'},{type:'pop',t0:.6,t1:.9,x:200,y:28,text:'SAME TIME AGAIN'}]});
+add({kind:'drill',title:'Pass every 3 steps, then shoot',dur:5.4,fade:.07,desc:'Top view. One ball for the pair. Run from the halfway line to the goal, passing every 3 steps, in front of your running partner. The last player to catch takes a jump shot.',
+  pl:[pl('g','',[[0,.6,0],[.66,.6,0],[.74,.6,-.6],[1,.6,0]]),pl('a','1',[[0,20,-3],[.68,8.6,-2],[.92,8.6,-2],[1,20,-3]]),pl('a','2',[[0,20,3],[.68,9.6,2.6],[.92,9.6,2.6],[1,20,3]])],
+  ball:[{t:0,p:1},{t:.06,p:1},{t:.14,p:2},{t:.2,p:2},{t:.28,p:1},{t:.34,p:1},{t:.42,p:2},{t:.48,p:2},{t:.56,p:1},{t:.64,p:1},{t:.72,d:0,w:1.1},{t:.78,d:-.6,w:1.1},{t:.92,d:-.6,w:1.1},{t:.94,hide:true},{t:1,p:1}],
+  fx:[{type:'pop',t0:0,t1:.14,p:[19,0],text:'FROM HALFWAY'},{type:'pop',t0:.14,t1:.5,p:[16,-7],text:'PASS EVERY 3 STEPS'},{type:'pop',t0:.56,t1:.7,at:1,text:'JUMP SHOT'},{type:'pop',t0:.74,t1:.92,p:[3,4],text:'GOAL!'}]});
+
+/* ================== HANDBALL CLASS APP: YEAR 9 ================== */
+const SKILLS=['Positioning','Pass, Catch & Dribble','Shooting','Handball Warm-Up','Rules & Refereeing'];
+const SKILL_TYPE=['Motor skill','Motor skill','Motor skill','Methodological skill','Social skill'];
+const LEVEL_NAMES=['Needs Work','Developing','Proficient','Advanced'];
+const EX_NAMES=['Easier','Core','Harder'];
+const PHASES=['diag','form','final'];
+const PHASE={diag:{name:'Diagnostic',self:'self_diag',teacher:'teacher_diag',sub:'diag_sub',rel:'rel_diag'},
+ form:{name:'Formative',self:'self_form',teacher:'teacher_form',sub:'form_sub',rel:'rel_form'},
+ final:{name:'Final',self:'self_final',teacher:'teacher_final',sub:'final_sub',rel:'rel_final'}};
+const phaseOf=key=>PHASES.includes(key)?key:null;
+
+/* Descriptors copied from the Year 9 handball self-assessment sheet */
+const GRID=[
+ ["Attack: I stand still and wait for the ball. Defence: I follow the ball and leave my zone empty.", "Attack: I move to get the ball but often end up behind a defender. Defence: I get back to my zone, but too late to step out.", "Attack: I keep width and run into the free space when the ball carrier can pass. Defence: I get back to the 6 m line, step out on the shooter, arms up, and return.", "Attack: I time my run into the gap and pull a defender to free a team-mate. Defence: I step out, return and cover the gap next to me, and I tell my team-mates where to go."],
+ ["Catch: I often drop the ball. Pass: my passes do not reach my team-mate. Dribble and rules: I take too many steps or double dribble.", "Catch: I catch when nobody presses me. Pass: I pass to a team-mate who stands still. Dribble and rules: I dribble too much or keep the ball too long.", "Catch: I catch with W hands, also on the run. Pass: I pass fast, in front of a running team-mate. Dribble and rules: I respect 3 steps and 3 seconds and dribble only to escape or on a break.", "Catch: I catch under pressure from a defender. Pass: I choose the right pass (shoulder, bounce) to beat the defender. Dribble and rules: I dribble past a defender to create a pass or a shot."],
+ ["Choice: I shoot from anywhere. Technique: I throw standing still, often from inside the goal area. Aim: the ball goes at the goalkeeper or wide.", "Choice: I shoot even with a defender right in front of me. Technique: I try a jump shot but land off balance. Aim: I shoot hard, straight at the goalkeeper.", "Choice: I shoot only when I have an opening. Technique: jump shot from outside the goal area, landing on 2 feet. Aim: I aim for the corners, not for power.", "Choice: I shoot or pass depending on what the defence and goalkeeper do. Technique: I change my shot (jump, bounce, lob, wing) to beat the defender. Aim: I look at the goalkeeper and shoot to the free corner."],
+ ["Drills: I do not take part, or I start shooting hard straight away. Feedback: I say nothing, or only \"good\" or \"bad\".", "Drills: I do the drills when the teacher leads them and wait to be told when to change. Feedback: general (\"well done\", \"try harder\"), it does not say what to change.", "Drills: my team runs the 3 drills in 10 minutes and changes drill on time without the teacher. Feedback: in each drill I give a team-mate one useful cue from the lesson, such as \"W hands\".", "Drills: I lead my team: I set up the drill, choose the level and keep the intensity up. Feedback: I give a cue, watch the next try and tell my team-mate if it worked."],
+ ["Rules: I do not know the main rules. Whistle and signals: too quiet, no signal. Game control: I stop watching the game.", "Rules: I know the main rules (steps, double dribble, goal area). Whistle and signals: I hesitate and forget the signal. Game control: I miss fouls when the game gets fast.", "Rules: I know the fouls and the right restart (free throw, 7 m, throw-in). Whistle and signals: loud whistle, right signal, point the direction. Game control: players listen to me for a full match.", "Rules: I also apply advantage and sanctions (warning, 2 minutes). Whistle and signals: clear and fast, also in close calls. Game control: I stay level with play and stay calm when players argue."]];
+const gridHTML=t=>esc(t).replace(/(Attack|Defence|Catch|Pass|Dribble and rules|Choice|Technique|Aim|Drills|Feedback|Rules|Whistle and signals|Game control):/g,'<b>$1:</b>');
+const TECH=[
+ 'In attack, your job without the ball is to give a passing option. Spread out to keep width, then move into the free space between two defenders when the ball carrier is ready to pass. If a defender stands between you and the ball, you are not an option. In defence, sprint back to the 6 m line, take your zone and step out on the player with the ball, arms up, then go back to your place. Keep the ball and your opponent in sight at the same time.',
+ 'Catch with two hands, fingers spread in a W behind the ball, then pass fast. You have 3 steps and 3 seconds with the ball, so the ball has to move more than you do. Use the shoulder pass for speed and distance and the bounce pass to get past a tall defender. Pass in front of a running team-mate, where they will be. Dribble only to escape pressure or on a fast break: a long dribble gives the defence time to get back.',
+ 'Shoot only when you have an opening. For the jump shot, take off from the leg opposite your throwing arm to get above the defence and closer to goal. You may land inside the goal area as long as you release the ball before you land. Aim for the corners, low or high, because goalkeepers stop the shots that come straight at them. Precision beats power. Look at the goalkeeper before you shoot and pick the side they leave open.',
+ 'Your warm-up lasts 10 minutes and is made of three handball drills, always specific to the game. Start with a pass and dribble drill: passing in pairs or on the move, catching on the run, dribbling only where the drill asks. Then a positioning drill: moving into free space to receive, stepping out and back in defence. Finish with a shooting drill at half power, aimed at the goalkeeper\'s hands first so they warm up too. Learn the order before you start, then change drill on your own, quickly and without waiting for the teacher. Make each drill a little faster and harder than the one before. Give feedback every time: watch one thing, give one short cue from the lesson, then watch the next try to see if it worked.',
+ 'Know the fouls you will whistle most: steps (more than 3), 3 seconds, double dribble, entering the goal area, and contact (pushing, holding, hitting the arm). A foul gives a free throw. A foul that stops a clear chance to score gives a 7 m throw. Whistle loud, show the signal and point the direction. Stay level with the play and keep your eyes on the ball. If stopping the game would punish the team that was fouled, let play go on: that is the advantage.'];
+
+/* 10-minute warm-up, run by fixed teams: same drill at every level, only the difficulty changes */
+const WARMUP=[
+ {name:'Dribble and pass (in pairs)',short:'Dribble and pass',skill:2,min:'4 min',
+  cue:'Ball at hip height with eyes up? Pass to the chest, caught with W hands?',
+  routine:'In pairs. First dribble to the line 20 m away and back, then the passing drill. Use the same level for both parts.',
+  extra:'Extra dribble challenge at any level: dribble 2 balls at once, one in each hand.',extraCard:'Dribble with 2 balls',
+  levels:[{how:'Dribble: right hand there, left hand back, then alternate right and left, going forward and backward. Pass: shoulder pass to the wall, aiming at the sticker marks.',target:'No lost ball; 8 of 10 passes on the mark',cards:['Dribble: right, left, alternate','Wall pass to the marks']},
+   {how:'Dribble: same, plus a dribbling technique in the middle (change of hand, stop on 2 feet and restart). Pass: pass and catch with your partner, W hands every time.',target:'2 go-and-backs with no lost ball; 10 passes in a row',cards:['Dribble: a move in the middle','Partner passing']},
+   {how:'Dribble: every 3 dribbles, turn half a turn and protect the ball with your body. Pass: 2 balls passed at the same time, one bounce pass and one shoulder pass.',target:'2 go-and-backs with no lost ball; 10 two-ball passes in a row',cards:['Dribble: half turn every 3','Two-ball passes']},
+   {how:'Dribble: across the width, from one side line to the other, while your partner defends the middle. Pass: one ball, from the halfway line to the goal, a pass every 3 steps, then a jump shot.',target:'Reach the far line 3 times in 5; 4 goals in 5 runs with no steps fault',cards:['Dribble past a defender','Pass every 3 steps, then shoot']}]},
+ {name:'Positioning: team mini games',short:'Positioning',skill:1,min:'3 min',
+  cue:'Did you move to a free space before calling? Was a defender between you and the ball?',
+  routine:'Your team splits into 3 v 3. Use all the space: spread out and move into free space after every pass.',
+  levels:[{label:'Game 1',how:'5 passes in a row score 1 point. First three to 3 points wins.',target:'Reach 3 points first',card:'3 v 3: 5 passes'},
+   {label:'Game 2',how:'After 3 passes in a row you may try to score. No goalkeeper.',target:'Score 3 goals first',card:'3 v 3: 3 passes then score'}]},
+ {name:'Shooting: team games',short:'Shooting',skill:3,min:'3 min',
+  cue:'Did you land on 2 feet? Did the ball go to a corner?',
+  routine:'Catch on the run, 3 steps, jump shot, land on 2 feet. Keep the count: it is your team\'s score to beat next lesson.',
+  levels:[{label:'Game 1',how:'One goalkeeper stays for 10 shots, then rotate. The goalkeeper counts saves; each attacker counts goals.',target:'Beat your team\'s count from last lesson',card:'Keeper v shooters: 10 shots'},
+   {label:'Game 2',how:'2 attackers against 2 defenders and a goalkeeper. Defenders stay for 5 attacks, then rotate.',target:'Attackers: 3 goals in 5 attacks. Defenders: 3 stops in 5',card:'Shooting 2 v 2'}]}];
+const wuLabel=(w,j)=>w.levels[j].label||'Level '+(j+1);
+/* start level from the latest level for that skill: Level 1 to 4 in the grid gives Level 1 to 4 in the drill */
+function startLevel(skill){const a=((ST&&ST.state.assess)||[]).find(x=>x.skill===skill)||{};
+  const v=['final','form','diag'].map(p=>a[PHASE[p].teacher]||a[PHASE[p].self]).find(Boolean);return v?v-1:null;}
+
+const REF_RULES=['Steps: more than 3 steps with the ball gives a free throw.','3 seconds: holding the ball longer gives a free throw.','Double dribble gives a free throw.','Goal area: only the goalkeeper may stand in it. An attacker inside gives a free throw to the defence.','Contact (pushing, holding, hitting the arm) gives a free throw. A foul that stops a clear chance to score gives a 7 m throw.','Advantage: if stopping the game would punish the fouled team, let play go on.'];
+const REF_ROLES='Referee: whistle loud, show the signal, point the direction. Scorer: keeps the score and the time. Assistant: watches the goal area line.';
+const MATCH={game:'Handball match',rules:['4 court players and a goalkeeper per team.','Full rules: 3 steps, 3 seconds, no double dribble, only the goalkeeper in the goal area.']};
+
+/* Lessons 2 to 4: one main motor skill, one exercise with an easier and a harder version */
+const FOCUS={
+ pd:{skill:1,name:'Pass, Catch & Dribble',objective:'Catch with W hands, pass fast in front of a running team-mate, and dribble only to escape.',
+  tech:['Catch: the W hands','Shoulder pass: hand and arm','Dribble: finger pads','Shoulder pass','Bounce pass','Dribble','Catch and 3 steps'],
+  ex:{title:'Fast break 2 v 1',card:'Fast break 2 v 1',setup:'Start at the halfway line. One defender waits between the 9 m line and halfway, a goalkeeper is in goal. Attack the goal and score.',
+   v:[{card:'Fast break 3 v 1',how:'3 v 1: three attackers against one defender.',target:'Score in 6 of 10 attacks, no steps fault'},
+      {card:'Fast break 2 v 1',how:'2 v 1: dribble only to escape, then pass when the defender commits.',target:'Score in 6 of 10 attacks, no steps fault'},
+      {card:'Fast break 2 v 2',how:'2 v 2: a second defender sprints back from halfway as soon as you start.',target:'Score in 5 of 10 attacks, no steps fault'}]},
+  rules:['A team may dribble only 3 times in one attack.','A goal after 4 or more passes counts 2.']},
+ pos:{skill:0,name:'Positioning',objective:'In attack, move into free space to give a passing option. In defence, get back to the 6 m line, step out and return.',
+  tech:['Get free to receive','Defence: step out and back'],
+  ex:{title:'Find the gap 4 v 3',card:'Find the gap 4 v 3',setup:'4 attackers on the 9 m line, 3 defenders on the 6 m line, a goalkeeper. Defenders step out on the ball carrier and go back. Attackers move the ball and run into the gap.',
+   v:[{card:'Find the gap 4 v 2',how:'4 v 2: two defenders only.',target:'Create 6 shots of 10 from a free space'},
+      {card:'Find the gap 4 v 3',how:'4 v 3.',target:'Create 5 shots of 10 from a free space'},
+      {card:'Find the gap 5 v 4',how:'5 v 4 with a wing player. Defenders talk and cover the gap next to them.',target:'Create 4 shots of 10 from a free space'}]},
+  rules:['When your team loses the ball, all defenders sprint back to the 6 m line.','A goal by a player who ran into a gap counts 2.']},
+ shoot:{skill:2,name:'Shooting',objective:'Shoot only when you have an opening, with a jump shot from outside the goal area, aiming for the corners.',
+  tech:['Jump shot: arm and release','Aim for the corners','Jump shot'],
+  ex:{title:'Shoot past a defender 2 v 1',card:'Shoot past a defender 2 v 1',setup:'2 attackers start at 11 m, one defender in front of the 9 m line, a goalkeeper. The defender steps on the ball carrier; the free player shoots.',
+   v:[{card:'Shoot past passive arms 1 v 1',how:'1 v 1 passive: the defender only lifts the arms. Shoot past the arms into a corner.',target:'5 of 10 on target, in a corner'},
+      {card:'Shoot past a defender 2 v 1',how:'2 v 1: shoot only when you are free.',target:'5 goals of 10'},
+      {card:'Shoot 3 v 2 with a wing',how:'3 v 2 with a wing player: shoot from the wing or the 9 m line.',target:'4 goals of 10, from 2 different spots'}]},
+  rules:['Shots only from outside the goal area (a jump shot may land inside).','A goal in a corner counts 2. The goalkeeper decides.']}};
+const FOCUS_BY_SKILL={1:'pos',2:'pd',3:'shoot'};
+/* Exercise bank: the teacher picks one per focus slot (L2 to L4, and L6+ My lesson) and may edit the words; the animations stay */
+const BANK=[{id:'fastbreak',fk:'pd',...FOCUS.pd.ex},{id:'findgap',fk:'pos',...FOCUS.pos.ex},{id:'shootdef',fk:'shoot',...FOCUS.shoot.ex},
+ {id:'keep',fk:'pd',title:'Keep the ball 4 v 1',card:'Keep the ball 4 v 1',setup:'A square of 4 cones about 8 m wide. Attackers stand on the sides, one defender inside. Pass and catch with W hands, no dribble. The defender who touches the ball swaps with the passer.',
+  v:[{card:'Keep the ball 5 v 1',how:'5 v 1: five attackers around the square.',target:'10 passes in a row'},
+     {card:'Keep the ball 4 v 1',how:'4 v 1: one attacker on each side. Move along your side to open a passing lane.',target:'10 passes in a row'},
+     {card:'Keep the ball 4 v 2',how:'4 v 2: one defender presses, the other cuts the lane. Pass through the middle when the gap opens.',target:'8 passes in a row'}]},
+ {id:'captain',fk:'pos',title:'Captain ball 3 v 3',card:'Captain ball 3 v 3',setup:'Each team has a captain who stands in the goal area; only the captain may be there. Pass to your captain to score 1 point. No goalkeeper.',
+  v:[{card:'Captain ball 3 v 2',how:'3 v 2: nobody guards the captain.',target:'Captain catches in 6 of 10 attacks'},
+     {card:'Captain ball 3 v 3',how:'3 v 3: one defender guards the captain from outside the goal area. The captain moves away from that defender.',target:'Captain catches in 5 of 10 attacks'},
+     {card:'Captain ball 4 v 4',how:'4 v 4 with a wing player. Use the width to pull the defence, then find the captain.',target:'Captain catches in 4 of 10 attacks'}]},
+ {id:'feint',fk:'shoot',title:'Feint and shoot 1 v 1',card:'Feint and shoot 1 v 1',setup:'An attacker with the ball at 11 m, one defender in front of the 9 m line, a goalkeeper. Feint one way, go the other, then take a jump shot to a corner. 3 steps only.',
+  v:[{card:'Feint and shoot past passive arms',how:'Passive defender: arms up, small steps only.',target:'5 of 10 on target, in a corner'},
+     {card:'Feint and shoot 1 v 1',how:'Active defender: steps out and follows you.',target:'4 goals of 10'},
+     {card:'Feint or pass to the pivot 2 v 2',how:'2 v 2 with a pivot on the 6 m line. If the second defender helps, pass to the pivot, who turns and shoots.',target:'5 goals of 10, at least 2 by the pivot'}]}];
+/* slot = lesson key (pd, pos, shoot) or 'mine:'+fk; L6+ falls back to the L2 to L4 choice, then to the first exercise of that skill */
+function exFor(fk,slot,picks,edits){picks=picks||{};const id=picks[slot]||picks[fk],b=BANK.find(x=>x.id===id&&x.fk===fk)||BANK.find(x=>x.fk===fk),e=(edits||{})[b.id];
+  return e?{...b,title:e.title,setup:e.setup,v:b.v.map((v,i)=>({card:v.card,how:e.v[i].how,target:e.v[i].target})),edited:true}:b;}
+const slotName=(fk,s)=>s===fk?LT[fk].n+' '+FOCUS[fk].name:'L6+ My lesson';
+const LTYPES=[
+ {key:'diag',n:'L1',name:'Diagnostic lesson',objective:'Discover the 5 skills you are assessed on, play, then give your own starting level.'},
+ {key:'pd',n:'L2',name:'Focus: Pass, Catch & Dribble',focus:'pd'},
+ {key:'pos',n:'L3',name:'Focus: Positioning',focus:'pos'},
+ {key:'shoot',n:'L4',name:'Focus: Shooting',focus:'shoot'},
+ {key:'form',n:'L5',name:'Formative assessment',objective:'Play, then check where you are now. Your teacher assesses you too.'},
+ {key:'mine',n:'L6+',name:'My lesson (I choose)',objective:'Use your formative results to choose what you work on today.'},
+ {key:'final',n:'End',name:'Final assessment',objective:'Show your best level in the match, then give your final level for each skill.'}];
+const LT=Object.fromEntries(LTYPES.map(l=>[l.key,l]));
+const EXLABEL={pd:'Pass & dribble',pos:'Positioning',shoot:'Shooting',lead:'Warm-up leader',ref:'Referee'};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date()),dayOf=iso=>ymd(new Date(iso));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return k in store.mem?store.mem[k]:d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){store.mem[k]=v;}},del(k){try{localStorage.removeItem(k);}catch(e){delete store.mem[k];}},mem:{}};
+function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className='toast show'+(bad?' bad':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='toast',2600);}
+const chip=v=>v?`<span class="chip l${v}">${v}</span>`:'<span class="chip none">·</span>';
+
+/* ---------- data layer: demo copy on this device (same calls as a server would expose) ---------- */
+/* shortcut: demo only, data stays in this browser; upgrade by swapping API for Supabase RPCs like the Volleyball app */
+const DEMO={
+  db(){let d=store.get('hbDemo1',null);if(!d){const n1=['Aisha','Ben','Chloe','Daniel','Emma','Farid'],n2=['Hana','Isaac','Jun','Kiran','Lina','Marcus'];
+    const cls=(id,name,code,key)=>({id,name,code,lesson_key:key,lesson_date:today(),rel_diag:false,rel_form:false,rel_final:false});
+    const stu=(id,class_id,name)=>({id,class_id,name,pin:null,diag_sub:false,form_sub:false,final_sub:false,plan:null,team:null});
+    d={pin:'1234',classes:[cls('c1','9C Handball (demo)','HB9C','diag'),cls('c2','9H Handball (demo)','HB9H','pd')],
+      students:[...n1.map((n,i)=>stu('a'+i,'c1',n)),...n2.map((n,i)=>stu('b'+i,'c2',n))],logs:[],assess:[]};store.set('hbDemo1',d);}if(!d.teamLv)d.teamLv={};if(!d.bankEdits)d.bankEdits={};return d;},
+  save(d){store.set('hbDemo1',d);},
+  stu(code,id,pin){const d=this.db(),s=d.students.find(x=>x.id===id),c=s&&d.classes.find(x=>x.id===s.class_id&&x.code.toUpperCase()===String(code).trim().toUpperCase());
+    if(!s||!c)throw new Error('Student not found in this class');
+    if(!s.pin){if(!/^\d{4}$/.test(pin))throw new Error('PIN must be 4 digits');s.pin=pin;this.save(d);}else if(s.pin!==pin)throw new Error('Wrong PIN');return [d,s,c];},
+  tch(pin){const d=this.db();if(d.pin!==pin)throw new Error('Wrong teacher PIN');return d;},
+  row(d,sid,skill){let a=d.assess.find(x=>x.student_id===sid&&x.skill===skill);if(!a){a={student_id:sid,skill};PHASES.forEach(p=>{a[PHASE[p].self]=null;a[PHASE[p].teacher]=null;});d.assess.push(a);}return a;},
+  pub(s){return {id:s.id,class_id:s.class_id,name:s.name,has_pin:!!s.pin,diag_sub:s.diag_sub,form_sub:s.form_sub,final_sub:s.final_sub,plan:s.plan,team:s.team||null};},
+  myLv(d,sid){const a=d.assess.find(x=>x.student_id===sid&&x.skill===2)||{};return a.self_final||a.self_form||a.self_diag||null;}};
+const API={
+  async classNames(code){const d=DEMO.db(),c=d.classes.find(x=>x.code.toUpperCase()===String(code).trim().toUpperCase());if(!c)return [];return d.students.filter(s=>s.class_id===c.id).map(s=>({id:s.id,name:s.name,has_pin:!!s.pin})).sort((a,b)=>a.name.localeCompare(b.name));},
+  async studentState(code,id,pin){const [d,s,c]=DEMO.stu(code,id,pin);
+    /* teacher marks reach the student only once shared and once the student has submitted that phase */
+    const assess=d.assess.filter(a=>a.student_id===id).map(a=>{const o={...a};PHASES.forEach(p=>{if(!(c[PHASE[p].rel]&&s[PHASE[p].sub]))o[PHASE[p].teacher]=null;});return o;});
+    /* team: members, shared warm-up levels, suggested dribble-and-pass level from the members' own ratings */
+    let team=null;if(s.team){const mates=d.students.filter(x=>x.class_id===c.id&&x.team===s.team),lv=mates.map(m=>DEMO.myLv(d,m.id)).filter(Boolean);
+      team={name:s.team,mates:mates.map(m=>m.name),levels:d.teamLv[c.id+'|'+s.team]||[],suggest:lv.length?Math.min(3,Math.max(0,Math.round(lv.reduce((x,y)=>x+y,0)/lv.length)-1)):null};}
+    return {student:DEMO.pub(s),class:{name:c.name,lesson_key:c.lesson_key,lesson_date:c.lesson_date,ex:c.ex||{}},bank:d.bankEdits,team,assess,logs:d.logs.filter(l=>l.student_id===id)};},
+  async studentTeamLevel(code,id,pin,drill,level){const [d,s,c]=DEMO.stu(code,id,pin);if(!s.team)throw new Error('No team yet');
+    if(!WARMUP[drill]||!(level>=0&&level<WARMUP[drill].levels.length))throw new Error('Bad level');
+    const key=c.id+'|'+s.team,arr=d.teamLv[key]||[];arr[drill]=level;d.teamLv[key]=arr;DEMO.save(d);},
+  async studentLog(code,id,pin,kind,lesson,level,result){const [d]=DEMO.stu(code,id,pin);if(!['exercise','match'].includes(kind))throw new Error('Bad log');d.logs.push({student_id:id,kind,lesson_key:lesson,level,result,created_at:new Date().toISOString()});DEMO.save(d);},
+  async studentSelf(code,id,pin,skill,level){const [d,s,c]=DEMO.stu(code,id,pin);if(!(skill>=1&&skill<=5&&level>=1&&level<=4))throw new Error('Bad level');
+    const ph=phaseOf(c.lesson_key);if(!ph)throw new Error('Self-assessment is closed');if(s[PHASE[ph].sub])throw new Error('Already submitted');DEMO.row(d,id,skill)[PHASE[ph].self]=level;DEMO.save(d);},
+  async studentSubmit(code,id,pin){const [d,s,c]=DEMO.stu(code,id,pin),ph=phaseOf(c.lesson_key);if(!ph)throw new Error('Self-assessment is closed');
+    if(d.assess.filter(a=>a.student_id===id&&a[PHASE[ph].self]).length<5)throw new Error('Choose a level for all 5 skills first');s[PHASE[ph].sub]=true;DEMO.save(d);},
+  async studentPlan(code,id,pin,skill){const [d,s]=DEMO.stu(code,id,pin);if(![1,2,3,4,5].includes(skill))throw new Error('Bad choice');s.plan=skill;DEMO.save(d);},
+  async teacherState(pin){const d=DEMO.tch(pin);return {classes:d.classes,students:d.students.map(DEMO.pub),assess:d.assess,logs:d.logs,teamLv:d.teamLv,bankEdits:d.bankEdits};},
+  async teacherPickEx(pin,cls,slot,id){const d=DEMO.tch(pin),c=d.classes.find(x=>x.id===cls),fk=String(slot).replace(/^mine:/,'');
+    if(!c||!FOCUS[fk]||!BANK.some(b=>b.id===id&&b.fk===fk))throw new Error('Unknown exercise');c.ex=c.ex||{};c.ex[slot]=id;DEMO.save(d);},
+  /* edit=null puts the original text back */
+  async teacherEditEx(pin,id,edit){const d=DEMO.tch(pin),b=BANK.find(x=>x.id===id);if(!b)throw new Error('Unknown exercise');
+    if(edit===null){delete d.bankEdits[id];DEMO.save(d);return;}
+    const ok=(x,n)=>typeof x==='string'&&x.trim()&&x.length<=n;
+    if(!edit||!ok(edit.title,80)||!ok(edit.setup,500)||!Array.isArray(edit.v)||edit.v.length!==b.v.length||!edit.v.every(v=>v&&ok(v.how,300)&&ok(v.target,200)))throw new Error('Fill in every box');
+    d.bankEdits[id]={title:edit.title.trim(),setup:edit.setup.trim(),v:edit.v.map(v=>({how:v.how.trim(),target:v.target.trim()}))};DEMO.save(d);},
+  async teacherSetLesson(pin,cls,key){const d=DEMO.tch(pin),c=d.classes.find(x=>x.id===cls);if(!LT[key])throw new Error('Unknown lesson');c.lesson_key=key;c.lesson_date=today();DEMO.save(d);},
+  async teacherAssess(pin,sid,skill,phase,level){const d=DEMO.tch(pin);DEMO.row(d,sid,skill)[PHASE[phase].teacher]=level;DEMO.save(d);},
+  async teacherRelease(pin,cls,phase,on){const d=DEMO.tch(pin);d.classes.find(x=>x.id===cls)[PHASE[phase].rel]=on;DEMO.save(d);},
+  async teacherReopen(pin,sid,phase){const d=DEMO.tch(pin);d.students.find(s=>s.id===sid)[PHASE[phase].sub]=false;DEMO.save(d);},
+  async teacherAddClass(pin,name,code){const d=DEMO.tch(pin);if(d.classes.some(c=>c.code.toUpperCase()===code.toUpperCase()))throw new Error('Class code already used');d.classes.push({id:'c'+Date.now(),name,code,lesson_key:null,lesson_date:null,rel_diag:false,rel_form:false,rel_final:false});DEMO.save(d);},
+  async teacherAddStudents(pin,cls,names){const d=DEMO.tch(pin);names.forEach((n,i)=>d.students.push({id:'s'+Date.now()+i,class_id:cls,name:n,pin:null,diag_sub:false,form_sub:false,final_sub:false,plan:null,team:null}));DEMO.save(d);},
+  async teacherSetTeam(pin,sid,team){const d=DEMO.tch(pin);d.students.find(s=>s.id===sid).team=team||null;DEMO.save(d);},
+  /* balanced teams: rank by diagnostic total (teacher mark, else self), then snake draft so each team gets strong and weaker players */
+  async teacherAutoTeams(pin,cls,n){const d=DEMO.tch(pin);if(!(n>=2&&n<=8))throw new Error('Choose 2 to 8 teams');
+    const sc=s=>[1,2,3,4,5].reduce((t,k)=>{const a=d.assess.find(x=>x.student_id===s.id&&x.skill===k)||{};return t+(a.teacher_diag||a.self_diag||0);},0);
+    d.students.filter(s=>s.class_id===cls).sort((a,b)=>sc(b)-sc(a)).forEach((s,i)=>{const r=Math.floor(i/n),p=i%n;s.team='Team '+(1+(r%2?n-1-p:p));});DEMO.save(d);},
+  async teacherResetPin(pin,sid){const d=DEMO.tch(pin);d.students.find(s=>s.id===sid).pin=null;DEMO.save(d);},
+  async teacherRemoveStudent(pin,sid){const d=DEMO.tch(pin);d.students=d.students.filter(s=>s.id!==sid);d.logs=d.logs.filter(l=>l.student_id!==sid);d.assess=d.assess.filter(a=>a.student_id!==sid);DEMO.save(d);},
+  async teacherSetPin(pin,np){const d=DEMO.tch(pin);if(!/^\d{4,8}$/.test(np))throw new Error('PIN must be 4 to 8 digits');d.pin=np;DEMO.save(d);}};
+/* Supabase: paste your project URL and anon (public) key to store data online. Empty = demo mode, data on this device only. */
+const SUPA={url:'',key:''};
+let sbP=null;
+function rpc(fn,args){
+  sbP=sbP||new Promise((ok,ko)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    t.onload=()=>ok(supabase.createClient(SUPA.url,SUPA.key));t.onerror=()=>{sbP=null;ko(new Error('No connection to the server'));};document.head.appendChild(t);});
+  return sbP.then(sb=>sb.rpc(fn,args)).then(({data,error})=>{if(error)throw new Error(error.message);return data;});}
+if(SUPA.url){const S=(code,id,pin)=>({p_code:code,p_id:id,p_pin:pin});Object.assign(API,{
+  classNames:code=>rpc('hb_class_names',{p_code:code}),
+  studentState:(c,i,p)=>rpc('hb_student_state',S(c,i,p)),
+  studentTeamLevel:(c,i,p,drill,level)=>rpc('hb_student_team_level',{...S(c,i,p),p_drill:drill,p_level:level}),
+  studentLog:(c,i,p,kind,lesson,level,result)=>rpc('hb_student_log',{...S(c,i,p),p_kind:kind,p_lesson:lesson,p_level:level??null,p_result:result}),
+  studentSelf:(c,i,p,skill,level)=>rpc('hb_student_self',{...S(c,i,p),p_skill:skill,p_level:level}),
+  studentSubmit:(c,i,p)=>rpc('hb_student_submit',S(c,i,p)),
+  studentPlan:(c,i,p,skill)=>rpc('hb_student_plan',{...S(c,i,p),p_skill:skill}),
+  teacherState:pin=>rpc('hb_teacher_state',{p_pin:pin}),
+  teacherPickEx:(pin,cls,slot,id)=>rpc('hb_teacher_pick_ex',{p_pin:pin,p_cls:cls,p_slot:slot,p_ex:id}),
+  teacherEditEx:(pin,id,edit)=>rpc('hb_teacher_edit_ex',{p_pin:pin,p_ex:id,p_edit:edit}),
+  teacherSetLesson:(pin,cls,key)=>rpc('hb_teacher_set_lesson',{p_pin:pin,p_cls:cls,p_key:key,p_date:today()}),
+  teacherAssess:(pin,sid,skill,phase,level)=>rpc('hb_teacher_assess',{p_pin:pin,p_sid:sid,p_skill:skill,p_phase:phase,p_level:level??null}),
+  teacherRelease:(pin,cls,phase,on)=>rpc('hb_teacher_release',{p_pin:pin,p_cls:cls,p_phase:phase,p_on:on}),
+  teacherReopen:(pin,sid,phase)=>rpc('hb_teacher_reopen',{p_pin:pin,p_sid:sid,p_phase:phase}),
+  teacherAddClass:(pin,name,code)=>rpc('hb_teacher_add_class',{p_pin:pin,p_name:name,p_code:code}),
+  teacherAddStudents:(pin,cls,names)=>rpc('hb_teacher_add_students',{p_pin:pin,p_cls:cls,p_names:names}),
+  teacherSetTeam:(pin,sid,team)=>rpc('hb_teacher_set_team',{p_pin:pin,p_sid:sid,p_team:team||null}),
+  teacherAutoTeams:(pin,cls,n)=>rpc('hb_teacher_auto_teams',{p_pin:pin,p_cls:cls,p_n:n}),
+  teacherResetPin:(pin,sid)=>rpc('hb_teacher_reset_pin',{p_pin:pin,p_sid:sid}),
+  teacherRemoveStudent:(pin,sid)=>rpc('hb_teacher_remove_student',{p_pin:pin,p_sid:sid}),
+  teacherSetPin:(pin,np)=>rpc('hb_teacher_set_pin',{p_pin:pin,p_new:np})});
+  document.getElementById('demo').remove();document.title='Handball Class App';}
+
+/* ---------- animation players ---------- */
+let players=[],last=performance.now();
+function player(sc){
+  if(!sc)return '';const id='p'+Math.random().toString(36).slice(2,8);
+  players.push({id,sc,time:0,paused:false,hold:0,auto:!!sc.phases});
+  const steps=sc.phases?`<div class="steps"><button data-p="${id}" data-a="prev">Prev step</button><button data-p="${id}" data-a="play">Pause</button><button data-p="${id}" data-a="next">Next step</button></div>`:
+    `<div class="steps"><button data-p="${id}" data-a="slow">Slow motion</button><button data-p="${id}" data-a="play">Pause</button></div>`;
+  return `<div class="player"><canvas id="${id}" width="800" height="480" aria-label="Animation: ${esc(sc.title)}"></canvas>${steps}</div>`;}
+function playerAction(id,a){const p=players.find(x=>x.id===id);if(!p)return;const ph=p.sc.phases,dur=p.sc.dur;
+  if(a==='play')p.paused=!p.paused;
+  else if(a==='slow'){p.slow=!p.slow;const b=document.querySelector(`[data-p="${id}"][data-a="slow"]`);if(b)b.textContent=p.slow?'Normal speed':'Slow motion';}
+  else{const t=(p.time/dur)%1;let i=0;ph.forEach((q,j)=>{if(t>=q)i=j;});i+=a==='next'?1:-1;p.time=(ph[(i+ph.length)%ph.length]+.012)*dur;p.paused=true;}
+  const btn=document.querySelector(`[data-p="${id}"][data-a="play"]`);if(btn)btn.textContent=p.paused?'Play':'Pause';}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const p of players){const cv=document.getElementById(p.id);if(!cv||!cv.offsetParent)continue;const dur=p.sc.dur;
+    if(!p.paused){if(p.hold>0)p.hold-=dt;else{const t0=(p.time/dur)%1;p.time+=dt*(p.slow?.35:1);const t1=(p.time/dur)%1;
+      if(p.auto)for(const q0 of p.sc.phases){const q=q0+.012;if(t1>=t0?(t0<q&&q<=t1):(q>t0||q<=t1)){p.time=Math.floor(p.time/dur)*dur+q*dur-(t1<t0&&q>t0?dur:0);p.hold=1.2;break;}}}}
+    const ctx=cv.getContext('2d');ctx.setTransform(cv.width/W,0,0,cv.width/W,0,0);render(ctx,p.sc,(p.time/dur)%1);}
+  requestAnimationFrame(frame);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)playerAction(b.dataset.p,b.dataset.a);});
+
+/* ---------- shared lesson blocks ---------- */
+let wuOpen=-1;
+function warmupHTML(n){const T=ST&&ST.state.team,k=i=>'hbWU-'+(ST?ST.id:'t')+'-'+i;
+  return `<section class="card"><div class="tag">${n} · Warm-up (10 min)${T?' · '+esc(T.name):''}</div><h3>Handball warm-up</h3>
+  ${T?`<p class="small"><b>${esc(T.name)}:</b> ${esc(T.mates.join(', '))}. Your team keeps its levels from lesson to lesson; anyone in the team can move the team to the next level.</p>`:'<p class="mut small">No team yet: your teacher makes the teams after the diagnostic lesson. Until then your level is saved on this device.</p>'}
+  <p class="mut small">Run the drills in order and change drill on your own. Hit the target, then go up. After each try, give a team-mate one cue.</p>
+  ${WARMUP.map((w,i)=>{const saved=T?(T.levels[i]??null):store.get(k(i),null),sl=w.levels.length===4?(T?T.suggest:startLevel(w.skill)):null,L=saved!=null?saved:(sl!=null?sl:0),lv=w.levels[L];
+    return `<details class="wu" ${i===wuOpen?'open':''} data-wo="${i}"><summary><b>${i+1}. ${esc(w.name)}</b> <span class="mut">${w.min} · ${wuLabel(w,L)}</span></summary>
+    <p class="small">${esc(w.routine)}</p>
+    <div class="seg" style="grid-template-columns:repeat(${w.levels.length},1fr)">${w.levels.map((x,j)=>`<button data-wu="${i}" data-wl="${j}" class="${j===L?'on':''}">${wuLabel(w,j)}</button>`).join('')}</div>
+    ${saved==null&&sl!=null?`<p class="mut small">Start level from ${T?"your team's":'your'} last assessment in ${esc(SKILLS[w.skill-1])}.</p>`:''}
+    <p><b>${wuLabel(w,L)}:</b> ${esc(lv.how)}</p><p class="target"><b>Target:</b> ${esc(lv.target)}</p>${w.extra?`<p class="mut small">${esc(w.extra)}</p>`:''}${w.extraCard?`<details class="wu"><summary><b>Watch:</b> ${esc(w.extraCard)}</summary>${player(scene(w.extraCard))}</details>`:''}
+    ${(lv.cards||[lv.card]).map(c=>player(scene(c))).join('')}<p class="cue"><b>Feedback to give:</b> ${esc(w.cue)}</p></details>`;}).join('')}</section>`;}
+function bindWarmup(){
+  document.querySelectorAll('[data-wu]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.wu,j=+b.dataset.wl;wuOpen=i;
+    if(ST.state.team){try{await API.studentTeamLevel(ST.code,ST.id,ST.pin,i,j);toast('Team level saved');await refreshStudent();}catch(e){toast(e.message,1);}}
+    else{store.set('hbWU-'+ST.id+'-'+i,j);renderStudent();}});
+  document.querySelectorAll('[data-wo]').forEach(d=>d.ontoggle=()=>{if(d.open)wuOpen=+d.dataset.wo;else if(wuOpen===+d.dataset.wo)wuOpen=-1;});}
+function matchHTML(n,rules,title){return `<section class="card"><div class="tag">${n} · Match</div><h3>${esc(title||'Handball match')}</h3>${player(scene(MATCH.game))}
+  <p class="mut small">Match rules</p><ul class="rules">${[...MATCH.rules,...(rules||[])].map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+  <div class="refbox"><b>Refereeing team</b><p class="small">${esc(REF_ROLES)}</p><ul class="small">${REF_RULES.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>
+  <p class="mut">Your team's result</p><div class="three"><button data-match="won" class="g">Won</button><button data-match="draw" class="a">Draw</button><button data-match="lost" class="r">Lost</button></div>
+  <div id="matchToday"></div></section>`;}
+const resButtons=()=>`<div class="three"><button data-res="yes" class="g">Yes</button><button data-res="nearly" class="a">Nearly</button><button data-res="no" class="r">No</button></div>`;
+const todayLogs=key=>(ST.state.logs||[]).filter(l=>dayOf(l.created_at)===today()&&l.lesson_key===key&&l.kind==='exercise');
+function bindRes(logKey,level){document.querySelectorAll('[data-res]').forEach(b=>b.onclick=async()=>{b.disabled=true;
+  try{await API.studentLog(ST.code,ST.id,ST.pin,'exercise',logKey,level(),b.dataset.res);toast(b.dataset.res==='yes'?'Target hit, saved':'Saved');await refreshStudent();}catch(e){toast(e.message,1);b.disabled=false;}});}
+
+/* ================== STUDENT ================== */
+let ST=null;
+function showLogin(){players=[];const sv=store.get('hbStudent',null);
+  if(sv){$('#app').innerHTML=`<section class="card login"><h2>Hi ${esc(sv.name)}</h2><p class="mut">${esc(sv.className||'')}</p>
+    <label>Your 4-digit PIN<input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+    <button class="big" id="go">Start</button><button class="link" id="notme">Not you? Change student</button></section>`;
+    $('#go').onclick=()=>studentLogin(sv.code,sv.id,$('#pin').value,sv.name);$('#pin').onkeydown=e=>{if(e.key==='Enter')$('#go').click();};
+    $('#notme').onclick=()=>{store.del('hbStudent');showLogin();};$('#pin').focus();return;}
+  $('#app').innerHTML=`<section class="card login"><h2>Join your class</h2><label>Class code<input id="code" autocomplete="off" autocapitalize="characters" placeholder="e.g. HB9C"></label>
+    <button class="big" id="next">Next</button><div id="names"></div></section>`;
+  const find=async()=>{const code=$('#code').value.trim();if(!code)return;try{const list=await API.classNames(code);
+    if(!list.length){$('#names').innerHTML='<p class="err">No class found with this code.</p>';return;}
+    $('#names').innerHTML='<p class="mut">Tap your name</p><div class="names">'+list.map(s=>`<button data-id="${esc(s.id)}" data-pin="${s.has_pin?1:0}">${esc(s.name)}</button>`).join('')+'</div>';
+    $('#names').querySelectorAll('button').forEach(b=>b.onclick=()=>pinStep(code,b.dataset.id,b.textContent,b.dataset.pin==='1'));}catch(e){$('#names').innerHTML=`<p class="err">${esc(e.message)}</p>`;}};
+  $('#next').onclick=find;$('#code').onkeydown=e=>{if(e.key==='Enter')find();};$('#code').focus();}
+function pinStep(code,id,name,hasPin){
+  $('#app').innerHTML=`<section class="card login"><h2>${esc(name)}</h2>${hasPin?'<label>Your 4-digit PIN<input id="pin" type="password" inputmode="numeric" maxlength="4"></label>':
+    '<p class="mut">First time: create a 4-digit PIN you will remember.</p><label>New PIN<input id="pin" type="password" inputmode="numeric" maxlength="4"></label><label>Type it again<input id="pin2" type="password" inputmode="numeric" maxlength="4"></label>'}
+    <button class="big" id="go">Start</button><button class="link" id="back">Back</button></section>`;
+  $('#back').onclick=showLogin;$('#pin').focus();
+  $('#go').onclick=()=>{const p=$('#pin').value;if(!/^\d{4}$/.test(p))return toast('PIN must be 4 digits',1);if(!hasPin&&p!==$('#pin2').value)return toast('The two PINs are different',1);studentLogin(code,id,p,name);};}
+async function studentLogin(code,id,pin,name){try{const state=await API.studentState(code,id,pin);ST={code,id,pin,state};store.set('hbStudent',{code,id,name,className:state.class.name});renderStudent();}catch(e){toast(e.message,1);}}
+async function refreshStudent(){try{ST.state=await API.studentState(ST.code,ST.id,ST.pin);}catch(e){toast(e.message,1);}renderStudent();}
+
+function focusBlocks(fk,lessonKey,n){
+  const F=FOCUS[fk],E=exFor(fk,lessonKey==='mine'?'mine:'+fk:fk,ST.state.class.ex,ST.state.bank),logKey=lessonKey+':'+fk,selKey='hbLvl-'+ST.id+'-'+logKey+'-'+today(),tl=todayLogs(logKey);
+  let lvl=store.get(selKey,null);if(lvl==null)lvl=tl.length?tl[tl.length-1].level-1:1;
+  const atL=tl.filter(l=>l.level===lvl+1),lastYes=atL.length&&atL[atL.length-1].result==='yes',twoNo=atL.length>=2&&atL.slice(-2).every(l=>l.result==='no'),hits=tl.filter(l=>l.result==='yes').length;
+  let hint='';
+  if(lastYes&&lvl<2)hint=`<div class="hint ok">Target hit! Ready for ${EX_NAMES[lvl+1]}? <button data-lvl="${lvl+1}">Try ${EX_NAMES[lvl+1]}</button></div>`;
+  if(lastYes&&lvl===2)hint='<div class="hint ok">Target hit at Harder. Keep it going, or help a partner reach it.</div>';
+  if(twoNo&&lvl>0)hint=`<div class="hint">Two misses in a row. Build it up first? <button data-lvl="${lvl-1}">Go ${EX_NAMES[lvl-1]}</button></div>`;
+  const [first,...also]=F.tech.map(scene),v=E.v[lvl];
+  const html=`<section class="card"><div class="tag">${n} · Watch</div><h3>${esc(first.title)}</h3>${first.cue?`<p class="cue"><b>Coach cue:</b> ${esc(first.cue)}</p>`:''}${player(first)}<p class="small">${esc(first.desc)}</p>
+      ${also.map(sc=>`<details class="wu"><summary><b>Also watch:</b> ${esc(sc.title)}</summary>${sc.cue?`<p class="cue"><b>Coach cue:</b> ${esc(sc.cue)}</p>`:''}${player(sc)}<p class="small">${esc(sc.desc)}</p></details>`).join('')}
+      <details class="wu"><summary><b>What Level 3 looks like</b></summary><p class="small">${esc(TECH[F.skill])}</p></details></section>
+    <section class="card"><div class="tag">${n+1} · My exercise</div><h3>${esc(E.title)}</h3><p class="mut small">${esc(E.setup)}</p>
+      <div class="seg">${EX_NAMES.map((x,i)=>`<button data-lvl="${i}" class="${i===lvl?'on':''}">${x}</button>`).join('')}</div>
+      <p><b>${EX_NAMES[lvl]}:</b> ${esc(v.how)}</p>${player(scene(v.card||E.card))}<p class="target"><b>Target:</b> ${esc(v.target)}</p><p class="mut small">Core matches Level 3 in your grid: ${gridHTML(GRID[F.skill][2])}</p>
+      <p class="mut">Did you hit the target?</p>${resButtons()}${hint}<p class="mut small">Targets hit today: <b>${hits}</b></p></section>`+matchHTML(n+2,F.rules,'Match: '+F.name);
+  const bind=()=>{document.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{store.set(selKey,+b.dataset.lvl);renderStudent();});bindRes(logKey,()=>store.get(selKey,lvl)+1);};
+  return {html,bind,objective:F.objective,skill:F.skill};}
+
+function roleBlock(sk,n){const lead=sk===4,logKey='mine:'+(lead?'lead':'ref'),tl=todayLogs(logKey);
+  return {html:`<section class="card"><div class="tag">${n} · My role today</div><h3>${lead?'Lead the warm-up for your group':'Referee a full match'}</h3>
+    <p class="mut small">Level 3</p><p>${gridHTML(GRID[sk-1][2])}</p><p class="mut small">Level 4</p><p>${gridHTML(GRID[sk-1][3])}</p>
+    <details class="wu"><summary><b>What it means in practice</b></summary><p class="small">${esc(TECH[sk-1])}</p></details>
+    <p class="mut">Did you reach Level 3 today?</p>${resButtons()}<p class="mut small">Saved today: <b>${tl.length}</b></p></section>`+matchHTML(n+1,[],'Match'),
+    bind:()=>bindRes(logKey,()=>2)};}
+
+/* lowest formative level (teacher mark when shared, otherwise the student's own) */
+function suggestSkill(A){let best=null;for(let i=1;i<=5;i++){const a=A.find(x=>x.skill===i)||{},v=a.teacher_form||a.self_form;if(v&&(!best||v<best.v))best={i,v};}return best;}
+
+function selfAssessHTML(){const s=ST.state,ph=phaseOf(s.class.lesson_key);if(!ph)return '';
+  const P=PHASE[ph],prev=ph==='form'?'diag':ph==='final'?'form':null,A=s.assess||[],sub=s.student[P.sub],done=SKILLS.filter((n,i)=>{const a=A.find(x=>x.skill===i+1);return a&&a[P.self];}).length;
+  return `<section class="card" id="sa"><div class="tag">${P.name} self-assessment · ${sub?'submitted':done+'/5'}</div>
+    <h3>${ph==='diag'?'The 5 skills you are assessed on: where are you now?':ph==='form'?'Halfway: where are you now?':'Where are you now, at the end of the unit?'}</h3>
+    <p class="mut small">${sub?'Submitted. Your teacher will share their marks with you later.':`Read each skill and tap the level that matches what you can do. Level 3 is the level you are expected to reach.${prev?' Your '+PHASE[prev].name.toLowerCase()+' answer is shown so you can compare.':''} When all 5 are done, submit.`}</p>
+    ${SKILLS.map((n,i)=>{const a=A.find(x=>x.skill===i+1)||{},pv=prev&&a[PHASE[prev].self];return `<h3 class="skh">${i+1}. ${esc(n)} <span class="mut small">${SKILL_TYPE[i]}${pv?' · '+PHASE[prev].name+': Level '+pv:''}</span></h3>
+      <div class="desc">${GRID[i].map((d,j)=>`<button data-sk="${i+1}" data-sl="${j+1}" class="${a[P.self]===j+1?'on':''}" ${sub?'disabled':''}><b>Level ${j+1} · ${LEVEL_NAMES[j]}</b><span>${gridHTML(d)}</span></button>`).join('')}</div>`;}).join('')}
+    ${sub?'':`<button class="big" id="submitSA" ${done<5?'disabled':''}>${done<5?`Choose a level for all 5 skills (${done}/5)`:'Submit my self-assessment'}</button>`}</section>`;}
+
+function renderStudent(){
+  players=[];const s=ST.state,lt=LT[s.class.lesson_key];
+  let html=`<header class="bar"><div><b>${esc(s.student.name)}</b><span class="mut"> · ${esc(s.class.name)}</span></div><button class="link" id="out">Log out</button></header>`;
+  let bind=()=>{};const lessonKey=s.class.lesson_key;
+  if(!lt){html+=`<section class="card"><h2>No lesson yet</h2><p class="mut">Your teacher has not set today's lesson. Check again in a moment.</p><button id="reload">Check again</button></section>`;}
+  else{
+    let objective=lt.objective,body='',head=lt.name;
+    if(lt.focus){const f=focusBlocks(lt.focus,lt.key,2);objective=f.objective;body=f.html;bind=f.bind;head=SKILLS[f.skill];}
+    else if(lt.key==='mine'){const A=s.assess||[],plan=s.student.plan,sug=suggestSkill(A);
+      const pick=`<section class="card"><div class="tag">2 · Plan my lesson</div><h3>What do you need to work on today?</h3>
+        <p class="mut small">${sug?`Your lowest formative level is <b>${esc(SKILLS[sug.i-1])}</b> (Level ${sug.v}). The dashed box is our suggestion; you choose.`:'Your formative results are not in yet. Choose the skill where you think you can progress most.'} You can change your plan at the start of each lesson.</p>
+        <div class="roads">${SKILLS.map((n,i)=>{const a=A.find(x=>x.skill===i+1)||{};return `<button data-plan="${i+1}" class="${plan===i+1?'on':''} ${sug&&sug.i===i+1&&plan!==i+1?'sug':''}"><b>${esc(n)}</b><span>${SKILL_TYPE[i]} · Formative: me ${a.self_form?'Level '+a.self_form:'not done'}${a.teacher_form?' · teacher Level '+a.teacher_form:''}</span></button>`;}).join('')}</div></section>`;
+      if(plan&&plan<=3){const f=focusBlocks(FOCUS_BY_SKILL[plan],'mine',3);objective=f.objective;body=pick+f.html;bind=f.bind;head='My lesson: '+SKILLS[plan-1];}
+      else if(plan){const r=roleBlock(plan,3);body=pick+r.html;bind=r.bind;head='My lesson: '+SKILLS[plan-1];objective=GRID[plan-1][2];}
+      else body=pick;}
+    else body=matchHTML(2)+selfAssessHTML();
+    html+=`<section class="card"><div class="tag">Today · ${esc(lt.n)} · ${esc(lt.name)}</div><h2>${esc(head)}</h2><p class="obj">${esc(objective)}</p>
+      ${phaseOf(lt.key)?'<p class="hint ok">Self-assessment is open today: complete it after the match.</p>':''}</section>`+warmupHTML(1)+body;}
+  html+=progressHTML();
+  $('#app').innerHTML=html;
+  $('#out').onclick=()=>{ST=null;showLogin();};const rl=$('#reload');if(rl)rl.onclick=refreshStudent;
+  if(!lt)return;
+  const mt=(s.logs||[]).filter(l=>l.kind==='match'&&dayOf(l.created_at)===today()&&l.lesson_key===lessonKey).map(l=>l.result),mtd=$('#matchToday');if(mtd&&mt.length)mtd.innerHTML=`<p class="mut small">Today: ${esc(mt.join(', '))}</p>`;
+  bind();bindWarmup();
+  document.querySelectorAll('[data-match]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await API.studentLog(ST.code,ST.id,ST.pin,'match',lessonKey,null,b.dataset.match);toast('Result saved');await refreshStudent();}catch(e){toast(e.message,1);b.disabled=false;}});
+  document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=async()=>{try{await API.studentPlan(ST.code,ST.id,ST.pin,+b.dataset.plan);await refreshStudent();}catch(e){toast(e.message,1);}});
+  document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=async()=>{try{await API.studentSelf(ST.code,ST.id,ST.pin,+b.dataset.sk,+b.dataset.sl);await refreshStudent();}catch(e){toast(e.message,1);}});
+  const sb=$('#submitSA');if(sb)sb.onclick=async()=>{if(sb.dataset.confirm!=='1'){sb.dataset.confirm='1';sb.textContent='Tap again to submit (you cannot change it after)';return;}
+    try{await API.studentSubmit(ST.code,ST.id,ST.pin);toast('Self-assessment submitted');await refreshStudent();}catch(e){toast(e.message,1);}};}
+function progressHTML(){
+  const s=ST.state,A=s.assess||[],logs=s.logs||[];
+  const rows=SKILLS.map((n,i)=>{const a=A.find(x=>x.skill===i+1)||{};return `<tr><td>${esc(n)}</td>${PHASES.map(p=>`<td>${chip(a[PHASE[p].self])}</td><td>${chip(a[PHASE[p].teacher])}</td>`).join('')}</tr>`;}).join('');
+  const byDay={};logs.forEach(l=>{const k=dayOf(l.created_at)+'|'+l.lesson_key.split(':')[0];(byDay[k]=byDay[k]||[]).push(l);});
+  const hist=Object.keys(byDay).sort().reverse().slice(0,12).map(k=>{const [d,key]=k.split('|'),L=byDay[k],ex=L.filter(l=>l.kind==='exercise'),best=Math.max(0,...ex.filter(l=>l.result==='yes').map(l=>l.level)),m=L.filter(l=>l.kind==='match').map(l=>l.result);
+    return `<li><span>${esc(d.slice(5))}</span><b>${esc(LT[key]?LT[key].name:key)}</b><span>${ex.length?(best?'Best: '+EX_NAMES[best-1]:'No target hit yet'):''}</span><span class="mut">${ex.length?ex.filter(l=>l.result==='yes').length+' hits':''}${m.length?(ex.length?' · ':'')+esc(m.join(', ')):''}</span></li>`;}).join('');
+  const hits=logs.filter(l=>l.kind==='exercise'&&l.result==='yes').length,lessons=new Set(logs.map(l=>dayOf(l.created_at))).size;
+  return `<section class="card"><div class="tag">My progress</div><div class="score"><div><b>${hits}</b><span>targets hit</span></div><div><b>${lessons}</b><span>lessons</span></div></div>
+    <div class="scroll"><table class="tbl cmp"><thead><tr><th rowspan="2">Skill</th><th colspan="2">Diagnostic</th><th colspan="2">Formative</th><th colspan="2">Final</th></tr><tr><th>Me</th><th>Teacher</th><th>Me</th><th>Teacher</th><th>Me</th><th>Teacher</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="mut small">Levels 1 to 4 (3 = expected). Teacher marks appear after you submit and your teacher shares them.</p>
+    ${hist?`<h3>My lessons</h3><ul class="hist">${hist}</ul>`:''}</section>`;}
+
+/* ================== TEACHER ================== */
+let TC=null;
+function showTeacherLogin(){players=[];
+  $('#app').innerHTML=`<section class="card login"><h2>Teacher</h2><label>Teacher PIN<input id="tpin" type="password" inputmode="numeric" maxlength="8"></label><button class="big" id="go">Open</button><button class="link" id="back">Back to student login</button><p class="mut small">Demo teacher PIN: 1234</p></section>`;
+  $('#back').onclick=()=>{location.hash='';showLogin();};$('#tpin').focus();
+  const go=async()=>{try{const pin=$('#tpin').value,data=await API.teacherState(pin);TC={pin,data,cls:store.get('hbTClass',null),tab:'today',phase:'diag'};renderTeacher();}catch(e){toast(e.message,1);}};
+  $('#go').onclick=go;$('#tpin').onkeydown=e=>{if(e.key==='Enter')go();};}
+async function reloadTeacher(){try{TC.data=await API.teacherState(TC.pin);}catch(e){toast(e.message,1);}renderTeacher();}
+function flagsFor(st,logs,assess){const f=[],ex=logs.filter(l=>l.student_id===st.id&&l.kind==='exercise'&&l.lesson_key.split(':')[1]in FOCUS),days=[...new Set(ex.map(l=>dayOf(l.created_at)))].sort().slice(-3);
+  if(days.length===3&&days.every(d=>Math.max(...ex.filter(l=>dayOf(l.created_at)===d).map(l=>l.level))<=1))f.push('Stuck on Easier');
+  assess.filter(a=>a.student_id===st.id).forEach(a=>{for(const ph of PHASES){const sv=a[PHASE[ph].self],tv=a[PHASE[ph].teacher];if(sv&&tv&&sv-tv>=2)f.push(`${PHASE[ph].name}: self-rating high in ${SKILLS[a.skill-1]}`);}});
+  return f;}
+function teamsCard(cls,studs,D){const teams=[...new Set(studs.map(s=>s.team).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  if(!teams.length)return '<section class="card"><div class="tag">Teams</div><p class="mut small">No teams yet. After the diagnostic lesson, open Setup and make the teams: they stay together for the rest of the term.</p></section>';
+  return `<section class="card"><div class="tag">Teams · warm-up journey</div><div class="scroll"><table class="tbl"><thead><tr><th>Team</th><th>Players</th>${WARMUP.map(w=>`<th>${esc(w.short)}</th>`).join('')}</tr></thead><tbody>
+    ${teams.map(t=>{const lv=(D.teamLv||{})[cls.id+'|'+t]||[];return `<tr><td>${esc(t)}</td><td>${esc(studs.filter(s=>s.team===t).map(s=>s.name).join(', '))}</td>${WARMUP.map((w,i)=>`<td>${lv[i]!=null?esc(wuLabel(w,lv[i])):'<span class="mut">not set</span>'}</td>`).join('')}</tr>`;}).join('')}</tbody></table></div></section>`;}
+function renderTeacher(){
+  players=[];const D=TC.data;if(!TC.cls||!D.classes.find(c=>c.id===TC.cls))TC.cls=D.classes[0]?D.classes[0].id:null;store.set('hbTClass',TC.cls);
+  const cls=D.classes.find(c=>c.id===TC.cls),studs=cls?D.students.filter(s=>s.class_id===cls.id).sort((a,b)=>a.name.localeCompare(b.name)):[];
+  let html=`<header class="bar"><div><b>Teacher</b> <select id="cls" aria-label="Class">${D.classes.map(c=>`<option value="${esc(c.id)}" ${c.id===TC.cls?'selected':''}>${esc(c.name)} (${esc(c.code)})</option>`).join('')}</select></div>
+    <div class="tabs">${['today','bank','grid','setup'].map(t=>`<button data-tab="${t}" class="${TC.tab===t?'on':''}">${{today:'Today',bank:'Exercise bank',grid:'Assessment',setup:'Setup'}[t]}</button>`).join('')}<button id="mockbtn">Mock slides</button><button id="refbtn">Referee card</button><button class="link" id="tout">Log out</button></div></header>`;
+  if(!cls&&TC.tab!=='setup')html+='<section class="card"><p>No class yet. Open Setup to add one.</p></section>';
+  else if(TC.tab==='today'){const lt=LT[cls.lesson_key],logs=D.logs.filter(l=>dayOf(l.created_at)===today()),ph=phaseOf(cls.lesson_key);
+    html+=`<section class="card"><div class="tag">Lesson for ${esc(cls.name)} · Year 9</div><div class="row"><select id="les">${LTYPES.map(l=>`<option value="${l.key}" ${l.key===cls.lesson_key?'selected':''}>${esc(l.n+' · '+l.name)}</option>`).join('')}</select><button id="setles">Set as today's lesson</button>${lt?'<button id="projbtn">Projector</button>':''}</div>
+      ${lt?`<p class="mut small">Students see: <b>${esc(lt.name)}</b>${cls.lesson_date?' · set '+esc(cls.lesson_date):''}. Self-assessment: <b>${ph?PHASE[ph].name+' open':'closed'}</b> (it opens on the Diagnostic, Formative and Final lessons).</p>`:'<p class="err">No lesson set yet.</p>'}
+      ${lt&&lt.focus?`<p class="small">Exercise: <b>${esc(exFor(lt.focus,lt.focus,cls.ex,D.bankEdits).title)}</b> <button class="link mini" data-tab="bank" data-bfk="${lt.focus}">change in the Exercise bank</button></p>`:''}
+      <p class="mut small">Unit: L1 Diagnostic · L2 Pass, Catch &amp; Dribble · L3 Positioning · L4 Shooting · L5 Formative · L6, L7, L8 (or more) My lesson · Final when you end the term.</p>
+      ${cls.lesson_key!=='final'?'<button id="endterm" class="danger">End of term: start the final assessment</button>':''}</section>
+    <section class="card"><div class="tag">Live today <button class="link" id="ref">Refresh</button></div><div class="scroll"><table class="tbl"><thead><tr><th>Student</th><th>Team</th>${lt&&lt.key==='mine'?'<th>Plan</th>':''}<th>Exercise</th><th>Targets</th><th>Match</th>${ph?'<th>Self-assessment</th>':''}<th>Flags</th></tr></thead><tbody>
+    ${studs.map(st=>{const L=logs.filter(l=>l.student_id===st.id),ex=L.filter(l=>l.kind==='exercise'),lx=ex[ex.length-1],y=ex.filter(l=>l.result==='yes').length,m=L.filter(l=>l.kind==='match').map(l=>l.result);
+      const nDone=ph?D.assess.filter(x=>x.student_id===st.id&&x[PHASE[ph].self]).length:0,fl=flagsFor(st,D.logs,D.assess),fk=lx&&lx.lesson_key.split(':')[1];
+      return `<tr class="${L.length||nDone?'':'idle'}"><td>${esc(st.name)}${st.has_pin?'':' <span class="mut small">(no PIN yet)</span>'}</td><td>${esc(st.team||'')}</td>${lt&&lt.key==='mine'?`<td>${st.plan?esc(SKILLS[st.plan-1]):'<span class="mut">not chosen</span>'}</td>`:''}
+        <td>${lx?`<span class="lvl l${lx.level}">${esc(EXLABEL[fk]||'')}${fk in FOCUS?' · '+EX_NAMES[lx.level-1]:''}</span>`:'<span class="mut">·</span>'}</td><td>${ex.length?`${y} hit / ${ex.length-y} not`:''}</td><td>${esc(m.join(', '))}</td>
+        ${ph?`<td>${st[PHASE[ph].sub]?'<span class="okc">Submitted</span>':nDone+'/5'}</td>`:''}<td class="flag">${esc(fl.join(' · '))}</td></tr>`;}).join('')}</tbody></table></div>
+    <p class="mut small">Grey rows: no activity today.</p></section>`+teamsCard(cls,studs,D);}
+  else if(TC.tab==='bank'){const fk=TC.bankFk||'pd',slots=[fk,'mine:'+fk],inUse=slots.map(s=>exFor(fk,s,cls.ex,D.bankEdits).id);
+    html+=`<section class="card"><div class="tag">Exercise bank · ${esc(cls.name)}</div><p class="mut small">Watch each exercise, then choose the one this class does in a focus lesson. You can change the words; the animations stay. Students see your choice the next time their page loads.</p>
+      <div class="seg">${Object.keys(FOCUS).map(k=>`<button data-bfk="${k}" class="${k===fk?'on':''}">${esc(FOCUS[k].name)}</button>`).join('')}</div>
+      <p class="small">${slots.map(s=>`<b>${esc(slotName(fk,s))}:</b> ${esc(exFor(fk,s,cls.ex,D.bankEdits).title)}`).join('<br>')}</p></section>`+
+    BANK.filter(b=>b.fk===fk).map(b=>{const X=exFor(fk,fk,{[fk]:b.id},D.bankEdits),vi=(TC.bankVer||{})[b.id]??1,v=X.v[vi],use=slots.filter((s,i)=>inUse[i]===b.id);
+      return `<section class="card"><div class="tag">${esc(FOCUS[fk].name)}${X.edited?' · edited':''}${use.map(s=>' · in use: '+esc(slotName(fk,s))).join('')}</div><h3>${esc(X.title)}</h3>
+      ${TC.bankEdit===b.id?`<div class="ef"><label>Title<input id="be-title" maxlength="80" value="${esc(X.title)}"></label><label>Set-up<textarea id="be-setup" rows="3" maxlength="500">${esc(X.setup)}</textarea></label>
+        ${X.v.map((x,i)=>`<p class="tag">${EX_NAMES[i]}</p><label>How<input id="be-how${i}" maxlength="300" value="${esc(x.how)}"></label><label>Target<input id="be-tg${i}" maxlength="200" value="${esc(x.target)}"></label>`).join('')}
+        <div class="row"><button id="be-save">Save</button><button id="be-cancel">Cancel</button>${X.edited?'<button id="be-reset" class="danger">Back to the original text</button>':''}</div></div>`:
+      `<p class="mut small">${esc(X.setup)}</p><div class="seg">${EX_NAMES.map((n,i)=>`<button data-bv="${b.id}" data-bi="${i}" class="${i===vi?'on':''}">${n}</button>`).join('')}</div>
+        <p><b>${EX_NAMES[vi]}:</b> ${esc(v.how)}</p>${player(scene(v.card))}<p class="target"><b>Target:</b> ${esc(v.target)}</p>
+        <div class="row">${slots.map((s,i)=>inUse[i]===b.id?`<button disabled>In use: ${esc(slotName(fk,s))}</button>`:`<button data-use="${b.id}" data-slot="${s}">Use in ${esc(slotName(fk,s))}</button>`).join('')}<button data-bedit="${b.id}">Edit the words</button></div>`}</section>`;}).join('');}
+  else if(TC.tab==='grid'){const P=PHASE[TC.phase],shared=!!cls[P.rel];
+    html+=`<section class="card"><div class="seg2">${PHASES.map(p=>`<button data-phase="${p}" class="${TC.phase===p?'on':''}">${PHASE[p].name}</button>`).join('')}</div>
+      <div class="row"><span class="mut">Show my ${P.name.toLowerCase()} marks to students who submitted:</span><button id="rel" class="${shared?'on':''}">${shared?'Shared: tap to hide':'Hidden: tap to share'}</button></div>
+      <p class="mut small">Tap a cell to set your ${P.name.toLowerCase()} level (1 to 4, then empty). The student's own answer is shown under it.</p>
+      <div class="scroll"><table class="tbl grid"><thead><tr><th>Student</th>${SKILLS.map(s=>`<th>${esc(s)}</th>`).join('')}<th>Total /20</th></tr></thead><tbody>
+      ${studs.map(st=>{let tot=0,full=true;const cells=SKILLS.map((s,i)=>{const a=D.assess.find(x=>x.student_id===st.id&&x.skill===i+1)||{},tv=a[P.teacher];if(tv)tot+=tv;else full=false;
+        return `<td><button class="cell ${tv?'l'+tv:''}" data-sid="${esc(st.id)}" data-skill="${i+1}" data-cur="${tv||0}">${tv||'·'}</button><span class="self">${a[P.self]?'self '+a[P.self]:''}</span></td>`;}).join('');
+        return `<tr><td>${esc(st.name)}<span class="self">${st[P.sub]?'submitted <button class="link mini" data-reopen="'+esc(st.id)+'">reopen</button>':'not submitted'}</span></td>${cells}<td><b>${tot||''}</b>${tot&&!full?'<span class="mut small"> (partial)</span>':''}</td></tr>`;}).join('')}</tbody></table></div>
+      <div class="row"><button id="fill">Fill empty cells with students' answers</button><button id="copy">Copy grid for Excel</button></div></section>`;}
+  else{html+=`<section class="card"><div class="tag">Add a class</div><div class="row"><input id="cn" placeholder="Class name, e.g. 9C Handball"><input id="cc" placeholder="Class code, e.g. HB9C" autocapitalize="characters"><button id="addc">Add class</button></div></section>`;
+    if(cls)html+=`<section class="card"><div class="tag">Students in ${esc(cls.name)} · class code <b>${esc(cls.code)}</b></div>
+      <textarea id="names" rows="4" placeholder="Paste names, one per line"></textarea><button id="adds">Add students</button>
+      <div class="tag" style="margin-top:14px">Teams</div><p class="mut small">Make the teams after the diagnostic lesson. Students keep their team for the rest of the term and progress together through the warm-up levels. Teams are balanced on the diagnostic total, so each one mixes stronger and weaker players; change a player with the list below.</p>
+      <div class="row"><input id="nteams" type="number" min="2" max="8" value="4" aria-label="Number of teams"><button id="autoteams">Make balanced teams from the diagnostic</button></div>
+      <table class="tbl"><tbody>${studs.map(st=>`<tr><td>${esc(st.name)}</td><td><select data-team="${esc(st.id)}" aria-label="Team">${['',...Array.from({length:8},(_,i)=>'Team '+(i+1))].map(t=>`<option value="${t}" ${(st.team||'')===t?'selected':''}>${t||'No team'}</option>`).join('')}</select></td><td>${st.has_pin?'PIN set':'<span class="mut">no PIN yet</span>'}</td><td><button data-reset="${esc(st.id)}">Reset PIN</button> <button data-del="${esc(st.id)}" class="danger">Remove</button></td></tr>`).join('')}</tbody></table></section>`;
+    html+='<section class="card"><div class="tag">Teacher PIN</div><div class="row"><input id="np" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN (4 to 8 digits)"><button id="setpin">Change PIN</button></div></section>';}
+  $('#app').innerHTML=html;
+  $('#cls').onchange=e=>{TC.cls=e.target.value;renderTeacher();};$('#tout').onclick=()=>{TC=null;location.hash='';showLogin();};
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TC.tab=b.dataset.tab;if(b.dataset.bfk)TC.bankFk=b.dataset.bfk;renderTeacher();});
+  document.querySelectorAll('.seg [data-bfk]').forEach(b=>b.onclick=()=>{TC.bankFk=b.dataset.bfk;TC.bankEdit=null;renderTeacher();});
+  document.querySelectorAll('[data-bv]').forEach(b=>b.onclick=()=>{TC.bankVer={...TC.bankVer,[b.dataset.bv]:+b.dataset.bi};renderTeacher();});
+  document.querySelectorAll('[data-bedit]').forEach(b=>b.onclick=()=>{TC.bankEdit=b.dataset.bedit;renderTeacher();});
+  document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>act(()=>API.teacherPickEx(TC.pin,cls.id,b.dataset.slot,b.dataset.use),'Set for '+slotName(TC.bankFk||'pd',b.dataset.slot)));
+  document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=()=>{TC.phase=b.dataset.phase;renderTeacher();});
+  const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;},act=async(fn,msg)=>{try{await fn();if(msg)toast(msg);await reloadTeacher();}catch(e){toast(e.message,1);}};
+  on('#setles',()=>act(()=>API.teacherSetLesson(TC.pin,cls.id,$('#les').value),'Lesson set for today'));
+  on('#endterm',()=>{const b=$('#endterm');if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Tap again: today becomes the final assessment';return;}act(()=>API.teacherSetLesson(TC.pin,cls.id,'final'),'Final assessment set for today');});
+  on('#ref',reloadTeacher);on('#mockbtn',()=>mock(mockI));on('#refbtn',refCard);
+  on('#be-cancel',()=>{TC.bankEdit=null;renderTeacher();});
+  on('#be-save',()=>{const id=TC.bankEdit,n=BANK.find(b=>b.id===id).v.length,ed={title:$('#be-title').value,setup:$('#be-setup').value,v:Array.from({length:n},(_,i)=>({how:$('#be-how'+i).value,target:$('#be-tg'+i).value}))};
+    act(async()=>{await API.teacherEditEx(TC.pin,id,ed);TC.bankEdit=null;},'Exercise saved');});
+  on('#be-reset',()=>{const b=$('#be-reset');if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Tap again to put the original text back';return;}
+    act(async()=>{await API.teacherEditEx(TC.pin,TC.bankEdit,null);TC.bankEdit=null;},'Original text back');});on('#projbtn',()=>projector(cls));
+  on('#rel',()=>act(()=>API.teacherRelease(TC.pin,cls.id,TC.phase,!cls[PHASE[TC.phase].rel]),cls[PHASE[TC.phase].rel]?'Marks hidden':'Marks shared with students who submitted'));
+  document.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const n=(+b.dataset.cur+1)%5;act(()=>API.teacherAssess(TC.pin,b.dataset.sid,+b.dataset.skill,TC.phase,n||null));});
+  document.querySelectorAll('[data-reopen]').forEach(b=>b.onclick=()=>act(()=>API.teacherReopen(TC.pin,b.dataset.reopen,TC.phase),'Reopened: the student can change and submit again'));
+  on('#fill',()=>act(async()=>{const P=PHASE[TC.phase];for(const st of studs)for(let i=1;i<=5;i++){const a=D.assess.find(x=>x.student_id===st.id&&x.skill===i);if(a&&a[P.self]&&!a[P.teacher])await API.teacherAssess(TC.pin,st.id,i,TC.phase,a[P.self]);}},'Empty cells filled'));
+  on('#copy',async()=>{const P=PHASE[TC.phase],lines=studs.map(st=>{const lv=[1,2,3,4,5].map(i=>{const a=D.assess.find(x=>x.student_id===st.id&&x.skill===i);return a&&a[P.teacher]?a[P.teacher]:'';});return [st.name,...lv,lv.reduce((s,v)=>s+(+v||0),0)||''].join('\t');});
+    try{await navigator.clipboard.writeText(['Student',...SKILLS,'Total'].join('\t')+'\n'+lines.join('\n'));toast('Grid copied');}catch(e){toast('Copy blocked by the browser',1);}});
+  on('#addc',()=>{const n=$('#cn').value.trim(),c=$('#cc').value.trim().toUpperCase();if(!n||!/^[A-Z0-9]{3,10}$/.test(c))return toast('Name needed, code 3 to 10 letters or digits',1);act(()=>API.teacherAddClass(TC.pin,n,c),'Class added');});
+  on('#adds',()=>{const names=$('#names').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!names.length)return;act(()=>API.teacherAddStudents(TC.pin,cls.id,names),names.length+' students added');});
+  document.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>act(()=>API.teacherResetPin(TC.pin,b.dataset.reset),'PIN reset: the student creates a new one'));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Tap again to remove';return;}act(()=>API.teacherRemoveStudent(TC.pin,b.dataset.del),'Student removed');});
+  on('#autoteams',()=>{const b=$('#autoteams'),n=+$('#nteams').value;if(studs.some(s=>s.team)&&b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Tap again: this replaces the current teams';return;}
+    act(()=>API.teacherAutoTeams(TC.pin,cls.id,n),n+' teams made');});
+  document.querySelectorAll('[data-team]').forEach(sel=>sel.onchange=()=>act(()=>API.teacherSetTeam(TC.pin,sel.dataset.team,sel.value),'Team saved'));
+  on('#setpin',()=>{const np=$('#np').value;if(!/^\d{4,8}$/.test(np))return toast('PIN must be 4 to 8 digits',1);act(async()=>{await API.teacherSetPin(TC.pin,np);TC.pin=np;},'Teacher PIN changed');});}
+
+const MOCK=[
+ {eb:'Year 9 PE · Handball · Lesson 3 · 90 minutes',t:'Find the gap',b:'<p style="font-size:28px">Passing, receiving and shooting under pressure, creating space in attack, and deciding as a team</p><p class="mut">Leo SEVIN · Teacher interview performance task · Scotch AGS, ACARA v9.0</p>',big:1,
+  n:'45 minutes in 4 parts: briefing 10, on the court 15, scenarios 10, close 10. Parts 1 and 2: talk to the panel as your Year 9 class.\nOpening: "Good morning everyone. Sit with your team, please. Today is lesson 3 of our handball unit, and today we are going to find the gap."'},
+ {eb:'Part 1 · Lesson briefing · 10 min',t:'Before we start: health check',b:'<div class="g"><div><h3>I ask everyone</h3><ul><li>Any injury, pain or illness since last lesson?</li><li>Asthma? Inhaler at the bench, please.</li><li>Water at the bench, shoes tied, jewellery off, long hair tied back.</li></ul></div><div><h3>Risks today</h3><ul><li>Collisions near the goal area: only the goalkeeper goes in.</li><li>Ball to the face: pass to the chest, first shots to the keeper\'s hands.</li><li>Jump shot landing: land on 2 feet.</li><li>Pushing or holding: play the ball, not the player.</li></ul></div></div><div class="g"><div class="bx h"><b>Sore ankle</b><br>Referee or scorer today. Still assessed on Rules &amp; Refereeing and on feedback.</div><div class="bx h"><b>Asthma</b><br>Inhaler at the bench. Warm-up starts at Level 1, steps out when needed and tells me.</div></div>',
+  n:'Ask the questions out loud and wait for hands. A student who cannot play takes a role: Rules and Refereeing is assessed, so the lesson still counts. About 2 minutes.'},
+ {eb:'Part 1 · Lesson briefing',t:"Today's goals",b:'<div class="g"><div class="bx"><h3>1. Pass, receive, shoot under pressure</h3>Catch with W hands, pass fast, shoot only when you have an opening. Give your partner one useful cue.</div><div class="bx"><h3>2. Move into space</h3>Without the ball, spread out and run into the free space between two defenders. In defence, step out and go back.</div><div class="bx"><h3>3. Decide as a team</h3>Choose when to pass, move or shoot, and explain why. Play fairly and accept the referee\'s call.</div></div><p><b>Success today (Positioning, Level 3):</b> '+'${GRID0}'+'</p>',
+  n:'The three goals are the three outcomes in the task, in student words. The success line is Level 3 of the Positioning row, word for word. Ask one student to say goal 2 in their own words. About 2 minutes.'},
+ {eb:'Part 1 · Lesson briefing',t:'What you need to know',b:'<div class="g"><div><h3>Rules</h3><ul><li>3 steps and 3 seconds with the ball</li><li>No double dribble</li><li>Only the goalkeeper in the goal area (6 m)</li><li>Contact: never push, hold or hit the arm</li><li>A foul that stops a clear chance gives a 7 m throw</li></ul></div><div><h3>Cues for today</h3><p>W hands · Eyes up · Pass in front of the runner · Keep width · Run into the gap · Step out, arms up, go back · Land on 2 feet</p><p class="mut">These are the words you use when you give feedback to a team-mate.</p></div></div>',go:['proj','Projector view'],
+  n:'Same foul list as the match card. Short cues help students learning in English. Then open the Projector view. About 3 minutes with the app.'},
+ {eb:'Part 1 · Lesson briefing',t:'90 minutes, 6 blocks',b:'<div class="g"><div class="bx"><b>10 · Briefing</b><br>Health check, goals, cues</div><div class="bx"><b>10 · Warm-up</b><br>Fixed teams, team level</div><div class="bx"><b>10 · Watch</b><br>Get free, step out and back</div><div class="bx h"><b>25 · Find the gap 4 v 3</b><br>Easier 4 v 2, Core 4 v 3, Harder 5 v 4. Swap every 5 attacks.</div><div class="bx"><b>25 · Match</b><br>4 + keeper v 4 + keeper, refereeing team, a goal from the gap counts 2</div><div class="bx"><b>10 · Close</b><br>Target, questions, next step</div></div>',
+  n:'Lesson 3 of the term in the app, stretched to 90 minutes. The exercise comes before the match, so the match is where they use it. About 1 minute.'},
+ {eb:'Part 1 · Lesson briefing',t:'Teams, space and equipment',b:'<div class="g" style="grid-template-columns:1.6fr 1fr"><div>__SVG__<p class="mut small">Coral: 4 attackers · White: 3 defenders · Green: goalkeeper · Grey: waiting, feed the ball and give one cue</p></div><div><p><b>24 students, 4 fixed teams of 6</b>, balanced from the diagnostic.</p><p><b>Find the gap:</b> one station at each goal (Team A v B, Team C v D). The 4 waiting feed the ball and each gives one cue. Swap every 5 attacks.</p><p><b>Match:</b> two pitches across the court, cone goals. The sixth player of each team referees or keeps score, changing every 4 minutes.</p><p><b>Kit:</b> 20 balls, cones, 2 bib colours, 2 goals.</p></div></div>',
+  n:'Teams were made in the app after the diagnostic and stay all term. End of Part 1 at about 10 minutes.'},
+ {eb:'Part 2 · On the court · 15 min',t:'Warm-up in your team (10 min)',b:'<div class="g"><div class="bx"><h3>Dribble and pass · 4 min</h3>Pairs: to the 20 m line and back, then the passing drill. Level 1: right, left, alternate; wall pass to the marks. Level 4: dribble past a defender; two-ball passes on the move.</div><div class="bx"><h3>Positioning · 3 min</h3>3 v 3 in your team. Game 1: 5 passes in a row score 1 point. Game 2: after 3 passes you may score.</div><div class="bx"><h3>Shooting · 3 min</h3>Game 1: one keeper for 10 shots. Game 2: 2 v 2 and a keeper, defenders rotate every 5.</div></div><p>Your team keeps its level from lesson to lesson. In every drill: watch one thing, give one cue, check the next try.</p>',go:['student','Student view'],
+  n:'Talk as on court: "Go to your team, open the warm-up on your team level." Then switch to the student view (class HB9C), drill 1, Level 1 then Level 4. About 4 minutes.'},
+ {eb:'Part 2 · On the court',t:'Watch, then copy without the ball (10 min)',b:'<div class="g"><div class="bx"><h3>Get free to receive</h3>Move away from your defender, then into the free space when the ball carrier looks at you. If a defender stands between you and the ball, you are not an option.</div><div class="bx h"><h3>Defence: step out and back</h3>Back to the 6 m line. Step out on the ball carrier, arms up, then go back to your place.</div></div><p><b>I ask:</b> where is the free space now? Who should step out?</p>',
+  n:'In the student view: Watch, slow motion. Ask where the red dashed line turns green, and why. About 3 minutes.'},
+ {eb:'Part 2 · On the court',t:'__EXT__ (25 min)',b:'__EXB__',go:['bank','Exercise bank'],
+  n:'Covers the three outcomes at once. Freeze play when an attacker hides behind a defender. Show the exercise in the student view (Easier, Core, Harder), then the Exercise bank: I choose and edit the exercise for each lesson. About 3 minutes.'},
+ {eb:'Part 2 · On the court',t:'Match: 4 + keeper v 4 + keeper (25 min)',b:'<div class="g"><div><h3>Today\'s match rules</h3><ul>__RULES__</ul></div><div><h3>Refereeing team</h3><ul><li>Referee: whistle loud, show the signal, point the direction.</li><li>Scorer: keeps the score and the time.</li><li>Change every 4 minutes, so everyone referees.</li></ul></div></div>',go:['student','Student view'],
+  n:'Last 5 minutes of Part 2: hand over to the panel. "Would one of you like to be a student?" Class code HB9C, pick a name, choose a PIN. End of Part 2 at about 25 minutes.'},
+ {eb:'Part 2 · Every student in the same lesson',t:'Support and stretch',b:'<div class="g"><div class="bx"><h3>Below the level</h3>Warm-up Level 1, Easier version, one cue at a time</div><div class="bx"><h3>New to handball</h3>Paired with an experienced player in the same team; slow motion and step buttons</div><div class="bx"><h3>Learning in English</h3>Animations show the movement with few words; the same short cues all term</div><div class="bx h"><h3>Ahead</h3>Harder version, leads the warm-up, referees the match</div></div><p>Levels are private and compared with the student\'s own last lesson.</p>',
+  n:'Use if the panel asks about differentiation.'},
+ {eb:'Part 3 · Scenarios · 10 min',t:'How I respond',b:'<ol style="font-size:26px"><li>Safety first: stop the game if anyone is at risk.</li><li>Keep the class active: groups carry on, a student can take a role (referee, scorer, warm-up leader) and still be assessed.</li><li>Talk to the student away from the group, calmly and briefly.</li><li>Follow up: note it, tell the tutor or the parents when needed, check in next lesson.</li></ol>',
+  n:'Talk as a teacher, from experience. Possible scenarios: injury, refusal, argument over a referee call, a student who does not understand English instructions, unsafe play near the goal area.'},
+ {eb:'Part 4 · Close and discussion · 10 min',t:'Close the lesson (10 min)',b:'<ol style="font-size:26px"><li>Log your target in the app: Yes, Nearly or No.</li><li>Questions: when did you pass instead of shooting? Why? Where was the gap?</li><li>Each team says one point to work on next lesson.</li></ol>',go:['today','Teacher live table'],
+  n:'The app records targets, not explanations: I get those by questioning. Then show the live table: grey rows mean no activity, I go there first.'},
+ {eb:'Part 4 · Rationale',t:'Why these activities',b:'<ul><li><b>Challenge just above the current level.</b> Too easy is boring, too hard breaks the game. Students move up or down after each target.</li><li><b>Complete skills with defenders.</b> Receive, dribble and pass are one sequence in a match, so they stay one routine.</li><li><b>Games first, technique when needed.</b> Games build decisions, drills build precision.</li><li><b>Handball drills as the warm-up.</b> Stops and landings are built into the drills.</li><li><b>Fixed teams.</b> Students progress together and learn each other\'s cues.</li><li><b>Feedback at every level.</b> From "good" or "bad" to a cue checked on the next try.</li></ul><p class="mut small">Guadagnoli and Lee 2004 · IHF Handball at School · Olsen et al. 2005 (BMJ) · Breed et al. 2024 · Espoz-Lazo et al. 2025</p>',
+  n:'Olsen 2005: a structured warm-up with landing technique halved acute knee and ankle injuries in youth handball (relative risk 0.53).'},
+ {eb:'Part 4 · Curriculum',t:'Fit with ACARA v9, Years 9-10',b:'<table class="tbl"><tbody><tr><td>AC9HP10M01</td><td>Self-assessment at lessons 1 and 5 and at the end of term; feedback cues on others\' skills</td></tr><tr><td>AC9HP10M02</td><td>Strategies: get free, find the gap, match rules that change with each focus</td></tr><tr><td>AC9HP10M03</td><td>Concepts in harder situations: Easier, Core and Harder versions</td></tr><tr><td>AC9HP10M07</td><td>Warm-up skills come back in games with defenders</td></tr><tr><td>AC9HP10M08</td><td>Fair play: refereeing is an assessed skill</td></tr><tr><td>AC9HP10M09</td><td>Teams run the warm-up; from lesson 6 students plan their own lesson</td></tr><tr><td>AC9HP10M04 to M06</td><td>Not in this unit: belongs in a health or fitness unit</td></tr></tbody></table>',go:['grid','Assessment tab'],
+  n:'Say plainly that M04 to M06 are not covered.'},
+ {eb:'Part 4 · Large groups and technology',t:'24 students, one teacher, one app',b:'<div class="g"><div><h3>On court</h3><ul><li>4 fixed teams of 6, each with roles</li><li>Live table on my phone: grey rows tell me where to go first</li><li>Teams card: each team\'s warm-up level</li><li>No phones on court? One tablet per team at the bench</li></ul></div><div><h3>Across the term</h3><ul><li>Diagnostic, formative and final on the same 4-level grid</li><li>My marks reach students only after they submit their own</li><li>I pick and edit each lesson\'s exercise in the bank</li><li>Demo keeps data on one device; a school version needs an approved server and a privacy check</li></ul></div></div>',go:['today','Teams card'],
+  n:'If time allows: Teams card, then Assessment, Formative, one mark, Share.'},
+ {eb:'Thank you',t:'Questions',b:'<p style="font-size:28px">Year 9 Handball · Lesson 3, Find the gap</p><p class="mut">Leo SEVIN</p>',big:1,n:'Demo access: class codes HB9C and HB9H, teacher PIN 1234.'}];
+let mockI=0,mockN=false;
+function mock(i){const o=$('#proj');mockI=Math.max(0,Math.min(MOCK.length-1,i));players=[];
+  const m=MOCK[mockI],cls=TC.data.classes.find(c=>c.id===TC.cls),E=exFor('pos','pos',cls&&cls.ex,TC.data.bankEdits);
+  const b=m.b.replace('${GRID0}',gridHTML(GRID[0][2])).replace('__SVG__',MOCK_SVG).replace('__RULES__',[...MATCH.rules,...FOCUS.pos.rules].map(r=>`<li>${esc(r)}</li>`).join(''))
+    .replace('__EXB__',`<p>${esc(E.setup)}</p><div class="g">${E.v.map((v,j)=>`<div class="bx ${j===1?'h':''}"><b>${EX_NAMES[j]}</b><br>${esc(v.how)}<br><b>Target:</b> ${esc(v.target)}</div>`).join('')}</div>${player(scene(E.v[1].card))}<p class="mut small">Every group starts at Easier. Hit the target: move up. Miss it twice: go back one.</p>`);
+  o.innerHTML=`<div class="deck"><div class="sl"><div class="eb">${m.eb}</div>${m.big?'<h1>':'<h2>'}${esc(m.t.replace('__EXT__',E.title))}${m.big?'</h1>':'</h2>'}${b}${mockN?`<div class="notes">${esc(m.n)}</div>`:''}</div>
+    <div class="nav"><button id="mprev">Prev</button><span class="mut">${mockI+1} / ${MOCK.length}</span><button id="mnext">Next</button><button id="mnotes">${mockN?'Hide notes':'Notes'}</button>${m.go?`<button id="mgo" class="on">Show in the app: ${m.go[1]}</button>`:''}<button id="mclose">Close</button></div></div>`;
+  o.className='proj open';o.scrollTop=0;
+  $('#mprev').onclick=()=>mock(mockI-1);$('#mnext').onclick=()=>mock(mockI+1);$('#mnotes').onclick=()=>{mockN=!mockN;mock(mockI);};
+  const close=()=>{o.className='proj';o.innerHTML='';document.onkeydown=null;};$('#mclose').onclick=()=>{close();renderTeacher();};
+  const g=$('#mgo');if(g)g.onclick=()=>{close();const a=m.go[0];if(a==='proj'){renderTeacher();projector(cls);}else if(a==='student'){TC.back=mockI;location.hash='';showLogin();}else{TC.tab=a;renderTeacher();}};
+  document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' ')mock(mockI+1);else if(e.key==='ArrowLeft')mock(mockI-1);else if(e.key==='Escape')$('#mclose').click();};}
+const MOCK_SVG=`<svg width="1000" height="500" viewBox="0 0 1000 500" aria-label="Handball court with one Find the gap station at each goal"><rect x="0" y="0" width="1000" height="500" rx="12" fill="#1F4F99"/><line x1="500" y1="0" x2="500" y2="500" stroke="#F6F4EF" stroke-width="3"/><path d="M0 100 A150 150 0 0 1 0 400" fill="#2A5FAF" stroke="#F6F4EF" stroke-width="4"/><path d="M0 25 A225 225 0 0 1 0 475" fill="none" stroke="#F6F4EF" stroke-width="3" stroke-dasharray="14 10"/><path d="M1000 100 A150 150 0 0 0 1000 400" fill="#2A5FAF" stroke="#F6F4EF" stroke-width="4"/><path d="M1000 25 A225 225 0 0 0 1000 475" fill="none" stroke="#F6F4EF" stroke-width="3" stroke-dasharray="14 10"/><rect x="0" y="212" width="10" height="76" fill="#FFD23F"/><rect x="990" y="212" width="10" height="76" fill="#FFD23F"/><circle cx="24" cy="250" r="15" fill="#3FB37F"/><circle cx="150" cy="160" r="15" fill="#F6F4EF"/><circle cx="168" cy="250" r="15" fill="#F6F4EF"/><circle cx="150" cy="340" r="15" fill="#F6F4EF"/><circle cx="160" cy="70" r="15" fill="#E35A4B"/><circle cx="235" cy="190" r="15" fill="#E35A4B"/><circle cx="235" cy="310" r="15" fill="#E35A4B"/><circle cx="160" cy="430" r="15" fill="#E35A4B"/><circle cx="330" cy="440" r="13" fill="#C9D3DF"/><circle cx="370" cy="440" r="13" fill="#C9D3DF"/><circle cx="410" cy="440" r="13" fill="#C9D3DF"/><circle cx="450" cy="440" r="13" fill="#C9D3DF"/><circle cx="976" cy="250" r="15" fill="#3FB37F"/><circle cx="850" cy="160" r="15" fill="#F6F4EF"/><circle cx="832" cy="250" r="15" fill="#F6F4EF"/><circle cx="850" cy="340" r="15" fill="#F6F4EF"/><circle cx="840" cy="70" r="15" fill="#E35A4B"/><circle cx="765" cy="190" r="15" fill="#E35A4B"/><circle cx="765" cy="310" r="15" fill="#E35A4B"/><circle cx="840" cy="430" r="15" fill="#E35A4B"/><circle cx="550" cy="440" r="13" fill="#C9D3DF"/><circle cx="590" cy="440" r="13" fill="#C9D3DF"/><circle cx="630" cy="440" r="13" fill="#C9D3DF"/><circle cx="670" cy="440" r="13" fill="#C9D3DF"/></svg>`;
+function refCard(){const o=$('#proj');o.innerHTML=`<div class="noprint" style="text-align:center;margin-bottom:12px"><button id="rprint" class="on">Print (A4, 2 cards)</button> <button id="rclose">Close</button></div><div class="refc"><div class="half"><h2>Referee card · Handball</h2><p>Whistle loud, show the signal, point the direction of play.</p><div class="two"><div><h3>With the ball</h3><ul><li>3 steps max with the ball</li><li>3 seconds max holding it</li><li>No double dribble (dribble, catch, dribble again)</li><li>No kicking the ball (except the goalkeeper in the goal area)</li></ul><h3>Goal area (6 m)</h3><ul><li>Only the goalkeeper may stand in it</li><li>Attacker lands in it before releasing: no goal, free throw to defence</li><li>Defender uses it to defend: 7 m throw if a clear chance</li></ul></div><div><h3>Contact</h3><ul><li>Play the ball, not the player</li><li>Never push, hold, hit the arm or pull the shirt</li><li>Defend face to face, arms up</li></ul><h3>Restart</h3><ul><li>Free throw: from where the foul happened (outside 9 m line if closer)</li><li>7 m throw: a foul stops a clear chance to score</li><li>Throw-in: ball over the side line, foot on the line</li><li>Goal: restart from the centre line</li></ul><h3>Sanctions</h3><ul><li>Warning (yellow), 2 minutes off, then red for repeated or dangerous fouls</li></ul></div></div><p><b>Scorer:</b> score and time, tell the referee at the end. <b>Change roles every 4 minutes.</b></p></div><div class="half"><h2>Referee card · Handball</h2><p>Whistle loud, show the signal, point the direction of play.</p><div class="two"><div><h3>With the ball</h3><ul><li>3 steps max with the ball</li><li>3 seconds max holding it</li><li>No double dribble (dribble, catch, dribble again)</li><li>No kicking the ball (except the goalkeeper in the goal area)</li></ul><h3>Goal area (6 m)</h3><ul><li>Only the goalkeeper may stand in it</li><li>Attacker lands in it before releasing: no goal, free throw to defence</li><li>Defender uses it to defend: 7 m throw if a clear chance</li></ul></div><div><h3>Contact</h3><ul><li>Play the ball, not the player</li><li>Never push, hold, hit the arm or pull the shirt</li><li>Defend face to face, arms up</li></ul><h3>Restart</h3><ul><li>Free throw: from where the foul happened (outside 9 m line if closer)</li><li>7 m throw: a foul stops a clear chance to score</li><li>Throw-in: ball over the side line, foot on the line</li><li>Goal: restart from the centre line</li></ul><h3>Sanctions</h3><ul><li>Warning (yellow), 2 minutes off, then red for repeated or dangerous fouls</li></ul></div></div><p><b>Scorer:</b> score and time, tell the referee at the end. <b>Change roles every 4 minutes.</b></p></div></div>`;o.className='proj open';$('#rprint').onclick=()=>window.print();$('#rclose').onclick=()=>{o.className='proj';o.innerHTML='';};}
+function projector(cls){const lt=LT[cls.lesson_key];if(!lt)return;const o=$('#proj');
+  let title=lt.name,objective=lt.objective,rules=MATCH.rules,tech=null,ex=null;
+  if(lt.focus){const F=FOCUS[lt.focus];title=F.name;objective=F.objective;rules=[...MATCH.rules,...F.rules];tech=scene(F.tech[0]);ex=exFor(lt.focus,lt.focus,cls.ex,TC.data.bankEdits);}
+  o.innerHTML=`<button class="close" id="pclose">Close</button><div class="pj"><div><div class="tag">Today · ${esc(lt.n)} · ${esc(lt.name)}</div><h1>${esc(title)}</h1><p class="obj">${esc(objective)}</p>${tech&&tech.cue?`<p class="cue"><b>Coach cue:</b> ${esc(tech.cue)}</p>`:''}
+    <h3>Warm-up (10 min, levels 1 to 3 in the app)</h3><ol>${WARMUP.map(w=>`<li>${esc(w.name)} · ${w.min}</li>`).join('')}</ol>
+    ${ex?`<h3>Exercise: ${esc(ex.title)}</h3><ul class="rules">${ex.v.map((v,i)=>`<li>${EX_NAMES[i]}: ${esc(v.how)} <span class="mut">Target: ${esc(v.target)}</span></li>`).join('')}</ul>`:''}
+    ${lt.key==='mine'?'<p class="cue">Each student plans the lesson in the app from their formative results.</p>':''}
+    <h3>Match</h3><ul class="rules">${rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><p class="small mut">Refereeing team: ${esc(REF_ROLES)}</p></div><div>${player(tech||scene(MATCH.game))}${ex?player(scene(ex.card)):''}</div></div>`;
+  o.className='proj open';$('#pclose').onclick=()=>{o.className='proj';o.innerHTML='';};}
+
+/* ---------- self-check: every card the lessons point at exists ---------- */
+[...WARMUP.flatMap(w=>[...w.levels.flatMap(l=>l.cards||[l.card]),...(w.extraCard?[w.extraCard]:[])]),...BANK.flatMap(b=>[b.card,...b.v.map(v=>v.card)]),...Object.values(FOCUS).flatMap(F=>F.tech),MATCH.game].forEach(t=>console.assert(scene(t),'Missing animation: '+t));
+console.assert(GRID.length===5&&GRID.every(r=>r.length===4),'Grid must be 5 skills x 4 levels');
+
+/* ---------- start ---------- */
+$('#teacher').onclick=()=>{location.hash='teacher';showTeacherLogin();};
+if(location.hash==='#teacher')showTeacherLogin();else showLogin();
+requestAnimationFrame(frame);
+window.__hb={S,render,W,H};
+}
+</script>
+</body>
+</html>
